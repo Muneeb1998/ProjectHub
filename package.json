@@ -1,0 +1,51 @@
+{
+  "name": "node-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-company project management application built with NestJS, Prisma, and MySQL",
+  "type": "module",
+  "scripts": {
+    "dev": "nest start --watch",
+    "start:dev": "nest start --watch",
+    "start": "node dist/main.js",
+    "build": "nest build",
+    "typecheck": "tsc --noEmit",
+    "db:check": "npm run build && node dist/scripts/check-db.js",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "test:auth": "npm run build && node --test --test-concurrency=1 tests/error-diagnostic.test.mjs tests/auth.e2e.mjs",
+    "format": "prettier --write src tests frontend/src frontend/vite.config.ts",
+    "format:check": "prettier --check src tests frontend/src frontend/vite.config.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.3.2",
+    "@nestjs/core": "12.3.2",
+    "@nestjs/platform-express": "12.3.2",
+    "@nestjs/throttler": "6.8.0",
+    "@node-rs/argon2": "2.2.2",
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "express-session": "1.19.0",
+    "helmet": "9.0.0",
+    "nodemailer": "10.6.9",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.15",
+    "@types/express": "5.0.6",
+    "@types/express-session": "1.19.0",
+    "@types/node": "24.19.2",
+    "@types/nodemailer": "8.0.2",
+    "prettier": "3.10.3",
+    "prisma": "7.10.1",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  }
+}

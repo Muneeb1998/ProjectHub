@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Char(36)
+  name      String
+  firstName String? @db.VarChar(100)
+  lastName  String? @db.VarChar(100)
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  emailVerifiedAt DateTime?
+  emailVerificationTokenHash String? @db.Char(64)
+  emailVerificationExpiresAt DateTime?
+  language String @default("de") @db.VarChar(2)
+  theme String @default("system") @db.VarChar(10)
+
+  passwordResetTokenHash String?   @db.Char(64)
+  passwordResetExpiresAt DateTime?
+
+  posts Post[]
+
+  @@map("users")
+}
+
+model Session {
+  id String @id @db.VarChar(128)
+  data String @db.LongText
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Post {
+  id        String   @id @default(uuid()) @db.Char(36)
+  title     String
+  content   String   @db.Text
+  userId    String   @map("user_id") @db.Char(36)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("posts")
+}
