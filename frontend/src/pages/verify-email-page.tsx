@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/features/auth/notice';
 import { api, ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
-export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<void> }) {
+export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<string> }) {
   const { t } = usePreferences();
+  const navigate = useNavigate();
   const { token: pathToken } = useParams();
   const [params] = useSearchParams();
   // Previously sent query-string links remain usable until they expire.
@@ -23,8 +24,8 @@ export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<void> 
     setError('');
     void api('verify-email', 'POST', { token })
       .then(async () => {
-        await refresh.current();
-        if (active) setState('done');
+        const destination = await refresh.current();
+        if (active) navigate(destination, { replace: true });
       })
       .catch((e) => {
         if (active) {
@@ -35,7 +36,7 @@ export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<void> 
     return () => {
       active = false;
     };
-  }, [token, attempt]);
+  }, [token, attempt, navigate]);
   return (
     <div className="auth-form-wrap">
       <div className="form-symbol">

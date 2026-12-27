@@ -25,6 +25,12 @@ Deliver vertical feature increments in the specification's milestone order:
 3. Replace mock integrations with the real API.
 4. Verify behavior, permissions, failure states, and the relevant acceptance criteria.
 
+For every feature increment, create or update `docs/<featureName>.md`, replacing
+`<featureName>` with the feature's concise kebab-case name. Document implemented
+behavior, relevant frontend and API routes, module/controller flow, and verification.
+Keep proposed requirements in `SPEC.md` distinct from what the feature document says
+is implemented.
+
 Start with account and company setup. Complete the requested feature slice before
 expanding scope. Do not silently build subsequent milestones or replace fixture
 behavior with misleading claims of persistence or authentication.

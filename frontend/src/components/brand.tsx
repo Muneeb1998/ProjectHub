@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-export function Brand() {
+export function Brand({ to = '/login' }: { to?: string }) {
   return (
-    <Link to="/login" className="brand" aria-label="ProjectHub">
+    <Link to={to} className="brand" aria-label="ProjectHub">
       <span className="brand-mark" aria-hidden="true">
         <i />
         <i />

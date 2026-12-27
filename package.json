@@ -13,6 +13,7 @@
     "db:check": "npm run build && node dist/scripts/check-db.js",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
+    "test:locales": "npm run build && node --test tests/locales.test.mjs",
     "test:auth": "npm run build && node --test --test-concurrency=1 tests/error-diagnostic.test.mjs tests/auth.e2e.mjs",
     "format": "prettier --write src tests frontend/src frontend/vite.config.ts",
     "format:check": "prettier --check src tests frontend/src frontend/vite.config.ts"

@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
-import { LoginDto } from './auth.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 import { AuthService } from './auth.service.js';
 import { SessionSignInService } from './session-sign-in.service.js';
 

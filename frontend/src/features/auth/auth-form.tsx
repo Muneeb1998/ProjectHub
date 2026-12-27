@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '@/features/auth/notice';
-import { api, ApiError, type User } from '@/lib/api';
+import { api, apiRequest, ApiError, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 export function AuthForm({
@@ -90,7 +90,12 @@ export function AuthForm({
             : {}),
         });
         onUser(result.user);
-        navigate('/workspace');
+        if (register || !result.user.emailVerifiedAt) {
+          navigate('/workspace');
+        } else {
+          const companies = await apiRequest<{ activeCompanyId: string | null }>('companies');
+          navigate(companies.activeCompanyId ? '/dashboard' : '/company/setup');
+        }
       }
     } catch (e) {
       if (e instanceof ApiError) {

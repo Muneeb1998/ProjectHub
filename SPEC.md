@@ -38,46 +38,60 @@ Start with account and company setup.
 
 - A single account may belong to multiple companies, with independent roles and
   permissions in each company. Users switch the active company in the interface.
+  Persist each user's current active company in the database. After login, return
+  them to that company. When switching, verify membership on the server before
+  saving the new active company. This stored selection never grants access by itself.
 - Every company's memberships, invitations, projects, tasks, comments, notifications,
   Trash, and activity must be isolated from other companies.
 - Email/password registration and login only; Google/social login is deferred.
 - Email verification is required before creating or joining a company.
 - Include password reset and logout. Registration requires separate first and last names.
   Preserve existing display names when migrating older accounts.
+- Users can edit their first and last names in Profile. Changing the account email
+  requires verification of the new address before it replaces the current email.
+- Profile-photo upload is deferred; show an initials avatar until image storage is designed.
 - Any verified registered user may create a company and becomes its Owner.
+- Deleting a user account removes that user's company memberships. An Owner must
+  transfer ownership of every owned company before deleting their account.
+- After email verification, users with no company membership or pending invitation
+  go to company creation. Users with an invitation accept it and continue to that
+  company's dashboard. Users who already belong to a company return to their saved
+  active company's dashboard after login.
 - Joining an existing company requires an email invitation from its Owner or Admin.
 - Invitations expire after seven days and may be resent or revoked by Owner/Admin.
 - Accepting an invitation must verify that the authenticated account owns the invited email.
-- Company creation requires company name and business email; logo, description,
-  and website are optional. A logo is company branding, not a task attachment.
+- Company creation requires a company name. Business email, logo, description, and
+  website are optional. A logo is company branding, not a task attachment.
 - “Business email” does not yet imply rejecting personal-email domains or requiring
   domain ownership; neither restriction is part of the current scope.
 
 ## 4. Roles, project membership, and authorization
 
-Initial company roles: Owner, Admin, Manager, Member. Custom roles and tag-based
-permissions are deferred. Trash permissions are an explicit MVP exception: the
-Owner may grant them separately to company members.
+Each company receives four predefined role records: Owner, Admin, Manager, and
+Member. Memberships reference a role record belonging to their company. Custom role
+creation and tag-based permissions are deferred. Trash permissions are an explicit
+MVP exception: the Owner may grant them separately to company members.
 
 The Owner has full access within their company. All other users, including Admins
 and Managers, may access only projects to which they are assigned. This replaces
 an earlier proposal that Admins could see every company project.
 
-| Capability | Owner | Admin | Manager | Member |
-| --- | --- | --- | --- | --- |
-| Access all company projects | Yes | No | No | No |
-| Create projects | Yes | Yes | Yes | No |
-| Access assigned projects | Yes | Yes | Yes | Yes |
-| Invite/revoke/resend company invitations | Yes | Yes | No | No |
-| Manage project membership | Yes | Assigned projects | Managed project | No |
-| Create tasks | Yes | Assigned projects | Managed project | Assigned projects; self-assigned |
-| Assign/reassign tasks | Yes | Assigned projects | Managed project | No |
-| Edit task title, description, priority, due date | Yes | Assigned projects | Managed project | No after creation |
-| Update task status, including Done | Yes | Assigned projects | Managed project | Own assigned tasks only |
-| Move tasks to Trash | Yes | Assigned projects | Managed project | No |
-| Change project Manager | Yes | Assigned projects | No | No |
-| Transfer company ownership/delete company | Yes | No | No | No |
-| Grant/revoke Trash permissions | Yes | No | No | No |
+| Capability                                                    | Owner | Admin             | Manager         | Member                           |
+| ------------------------------------------------------------- | ----- | ----------------- | --------------- | -------------------------------- |
+| Access all company projects                                   | Yes   | No                | No              | No                               |
+| Create projects                                               | Yes   | Yes               | Yes             | No                               |
+| Access assigned projects                                      | Yes   | Yes               | Yes             | Yes                              |
+| Invite/revoke/resend company invitations                      | Yes   | Yes               | No              | No                               |
+| Manage project membership                                     | Yes   | Assigned projects | Managed project | No                               |
+| Create tasks                                                  | Yes   | Assigned projects | Managed project | Assigned projects; self-assigned |
+| Assign/reassign tasks                                         | Yes   | Assigned projects | Managed project | No                               |
+| Edit task title, description, priority, due date              | Yes   | Assigned projects | Managed project | No after creation                |
+| Update task status, including Done                            | Yes   | Assigned projects | Managed project | Own assigned tasks only          |
+| Move tasks to Trash                                           | Yes   | Assigned projects | Managed project | No                               |
+| Change project Manager                                        | Yes   | Assigned projects | No              | No                               |
+| Transfer company ownership/delete company                     | Yes   | No                | No              | No                               |
+| Update company name, business email, website, and description | Yes   | No                | No              | No                               |
+| Grant/revoke Trash permissions                                | Yes   | No                | No              | No                               |
 
 Project creation selects members from the current company's existing members.
 Only project members and the company Owner can access the project. Task assignees
@@ -90,6 +104,7 @@ the designated Manager. The Owner or an Admin assigned to that project may chang
 it. Removing the designated Manager must include selecting a replacement.
 
 Proposed defaults requiring review during membership implementation:
+
 - Only Owner changes company roles, removes company members, and appoints Admins;
   Admin may invite only Managers or Members, avoiding unapproved privilege escalation.
 - Manager selection uses company members with the Manager role. A second company-role
@@ -218,9 +233,13 @@ Company-wide Owner analytics and platform Super Admin dashboards are deferred.
 ## 11. Proposed domain model and API areas
 
 Data design (to refine before migrations):
-- User: identity, verified email, password hash, language, theme, lifecycle metadata.
+
+- User: identity, verified email, password hash, language, theme, saved active company,
+  lifecycle metadata. Active company selection must be checked against membership.
 - Company: name, business email, optional branding, Owner relationship.
-- CompanyMembership: user/company pair, predefined role, lifecycle metadata.
+- CompanyRole: company-scoped predefined role record. Create the four defaults with
+  each company; custom role management is deferred.
+- CompanyMembership: user/company pair, role record, lifecycle metadata.
 - MemberPermission: explicit company-member Trash grants; no custom-role editor yet.
 - CompanyInvitation: company, normalized email, invited role, inviter, expiry/status.
 - Project: company, designated Manager, core fields, deletion state.
@@ -276,13 +295,16 @@ integrate, and verify. Mock behavior must be explicitly separated from persisted
 data and production authentication.
 
 ### M1 — Account and company setup
+
 Registration, login/logout, verification, forgot/reset password, company creation,
 invitation acceptance, company switcher, profile language/theme, Mailpit locally.
 Acceptance: verification gates creation/joining; expired/revoked invitations fail;
-a user can switch between two companies with independent roles; preferences persist;
+a user can switch between two companies with independent roles and the saved active
+company is restored after login; preferences persist;
 all supported screens/emails work in German/English and light/dark/mobile layouts.
 
 ### M2 — Projects and membership
+
 Project creation with company-member selection, exactly one Manager, assignment
 restrictions, project editing, and Manager replacement.
 Acceptance: Owner sees all company projects; non-Owners see assigned projects only;
@@ -290,6 +312,7 @@ Manager-created project selects its creator as Manager; cross-company membership
 and unauthorized Manager changes are rejected.
 
 ### M3 — Tasks and views
+
 Tasks, single assignment/self-assignment rules, fixed statuses/priorities, optional
 date/time deadlines, board/list, search/filter/pagination, personal dashboard.
 Acceptance: Members cannot edit other fields after creation or change others'
@@ -297,6 +320,7 @@ task statuses; management actions respect project scope; removed members lose ac
 tasks unassign, and the Manager receives the configured notifications.
 
 ### M4 — Discussion, notifications, activity
+
 Comments, five-minute edits, revisions stored internally, deletion tombstones,
 mentions, assignment notifications, activity history.
 Acceptance: a server-side test proves edits fail after the window; Members cannot
@@ -304,12 +328,14 @@ delete; deleted content/revisions are excluded from normal reads/history; visibl
 activity and recipients respect current company/project access.
 
 ### M5 — Trash lifecycle
+
 Separate Trash grants, soft deletion, restoration, manual purge, scheduled expiry.
 Acceptance: test each permission independently; project access cannot be bypassed;
 project restoration handles previously trashed tasks correctly; fourteen-day cleanup
 purges descendants and leaves only permitted audit metadata.
 
 ### M6 — Release and deployment
+
 Deployed frontend/API/database, production mail configuration, isolated demo companies,
 seeded demo accounts/data, OpenAPI documentation, README architecture/setup/usage,
 meaningful automated tests and CI checks, reproducible local Docker setup.
@@ -332,11 +358,12 @@ Demo infrastructure/provider, budget, URL, and abuse/reset policy are pre-launch
 ## 15. Remaining decisions and defaults to review
 
 Resolve the following in the relevant feature design before implementation:
+
 - Finalize remaining visual/product branding.
 - Review role-management and single-Manager membership defaults in section 4.
 - Review authentication/session settings against the selected deployment environment.
 - Choose deployment/mail providers and operating budget.
-- Specify company deletion lifecycle, legal/data retention, and account deletion handling.
+- Specify company deletion lifecycle and legal/data retention.
 - Confirm notification self-action behavior, priority defaults, project lifecycle fields,
   timezone edge handling, and pagination limits.
 - Define retry/audit policies for partial mail failures and retention jobs.
@@ -350,8 +377,10 @@ Account registration, login/logout, session restoration, email verification,
 verification resend, password reset, and language/theme profile persistence are
 implemented. The frontend uses shadcn/ui primitives and Tailwind CSS, with an
 illustrative project preview clearly separate from persisted account data.
-Mailpit is configured for local email. The post-login screen shows account and
-verification state; company creation/invitations/switching remain pending.
+Mailpit is configured for local email. Company creation, per-company default role
+records, Owner membership, saved active-company selection, and company switching API
+are implemented. Invitation acceptance and company-switching UI remain pending.
+The dashboard route requires a company membership.
 Local builds and isolated database authentication tests are available. Production
 hosting, background email retries, full OpenAPI coverage, company authorization,
 and the remainder of milestones M1–M6 are not yet complete.

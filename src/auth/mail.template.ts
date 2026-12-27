@@ -1,3 +1,5 @@
+import { createTranslator, resolveLanguage } from '../i18n/translations.js';
+
 export type MailKind = 'verify' | 'reset';
 
 const escapeHtml = (value: string): string =>
@@ -15,58 +17,23 @@ const escapeHtml = (value: string): string =>
 
 /** Inline styles and table layout support common email clients without scripts. */
 export function renderAccountEmail(kind: MailKind, language: string, link: string) {
-  const de = language !== 'en';
-  const verify = kind === 'verify';
-  const title = verify
-    ? de
-      ? 'Bestätige deine E-Mail-Adresse'
-      : 'Verify your email address'
-    : de
-      ? 'Setze dein Passwort zurück'
-      : 'Reset your password';
-  const eyebrow = verify
-    ? de
-      ? 'WILLKOMMEN BEI PROJECTHUB'
-      : 'WELCOME TO PROJECTHUB'
-    : de
-      ? 'DEIN PROJECTHUB-KONTO'
-      : 'YOUR PROJECTHUB ACCOUNT';
-  const body = verify
-    ? de
-      ? 'Schön, dass du dabei bist. Ein Klick genügt, um deine E-Mail-Adresse zu bestätigen und den ersten Schritt zu deinem Arbeitsbereich zu machen.'
-      : 'Good to have you here. Confirm your email address with one click and take the first step toward your workspace.'
-    : de
-      ? 'Du hast ein neues Passwort angefordert. Klicke auf die Schaltfläche, um ein neues, sicheres Passwort für dein Konto festzulegen.'
-      : 'You requested a password reset. Use the button below to choose a new, secure password for your account.';
-  const action = verify
-    ? de
-      ? 'E-Mail bestätigen'
-      : 'Verify email'
-    : de
-      ? 'Neues Passwort festlegen'
-      : 'Reset password';
-  const expiry = verify
-    ? de
-      ? 'Dieser Link ist 24 Stunden gültig und kann einmal verwendet werden.'
-      : 'This link is valid for 24 hours and can be used once.'
-    : de
-      ? 'Dieser Link ist eine Stunde gültig und kann einmal verwendet werden.'
-      : 'This link is valid for one hour and can be used once.';
-  const fallback = de
-    ? 'Die Schaltfläche funktioniert nicht? Kopiere diesen Link in deinen Browser:'
-    : 'Button not working? Copy this link into your browser:';
-  const ignore = de
-    ? 'Wenn du diese Anfrage nicht gestellt hast, kannst du diese E-Mail ignorieren.'
-    : 'If you did not request this, you can safely ignore this email.';
-  const footer = de
-    ? 'Projekte. Menschen. Gemeinsam vorankommen.'
-    : 'Projects. People. Moving forward together.';
+  const locale = resolveLanguage(language);
+  const translate = createTranslator(locale);
+  const translation = (key: string) => translate(`mail.${kind}.${key}`);
+  const title = translation('title');
+  const eyebrow = translation('eyebrow');
+  const body = translation('body');
+  const action = translation('action');
+  const expiry = translation('expiry');
+  const fallback = translation('fallback');
+  const ignore = translation('ignore');
+  const footer = translation('footer');
   const url = escapeHtml(link);
   return {
     subject: `ProjectHub — ${title}`,
     text: `${title}\n\n${body}\n\n${action}:\n${link}\n\n${expiry}\n\n${ignore}\n\nProjectHub — ${footer}`,
     html: `<!doctype html>
-<html lang="${de ? 'de' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${title}</title></head>
+<html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${title}</title></head>
 <body style="margin:0;padding:0;background:#f3f3f8;color:#24242e;font-family:Arial,Helvetica,sans-serif;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${title}. ${expiry}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f3f8;"><tr><td align="center" style="padding:44px 16px;">

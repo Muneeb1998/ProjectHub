@@ -49,9 +49,5 @@ export default function App() {
         <Button onClick={() => void bootstrap()}>{t('continue')}</Button>
       </AuthLayout>
     );
-  return (
-    <AuthLayout>
-      <AppRoutes user={user} onUser={adoptUser} onLogout={() => setUser(null)} />
-    </AuthLayout>
-  );
+  return <AppRoutes user={user} onUser={adoptUser} onLogout={() => setUser(null)} />;
 }

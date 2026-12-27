@@ -35,10 +35,14 @@ These features describe the target MVP; implementation is in progress. See
 - `src/app.module.ts`: root module and Prisma registration.
 - `src/app.controller.ts`: `GET /api` returns application status.
 - `src/auth/`: authentication, validated DTOs, session storage, and mail delivery.
+- `src/companies/`: company creation, membership listing, active-company switching,
+  and creation of each company's predefined role records.
+- `src/dashboard/`: authenticated dashboard API and company-membership check.
 - `frontend/`: Vite, React Router, shadcn/ui primitives, Tailwind themes, and translations.
 - `src/prisma/`: shared database adapter and injectable Prisma service.
 - `src/scripts/check-db.ts`: database connectivity check.
 - `prisma/`: current models and database migration history.
+- `docs/`: implemented feature behavior and API flow notes.
 - `docker/`: all Docker configuration and environment templates.
 
 Database evolution is managed through versioned Prisma migrations. Existing data

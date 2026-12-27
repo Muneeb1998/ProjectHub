@@ -13,6 +13,7 @@ import type { Request } from 'express';
 import { randomBytes } from 'node:crypto';
 import { AuthService } from './auth.service.js';
 import { EmailDto, PreferencesDto, ResetDto } from './auth.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -65,5 +66,11 @@ export class AuthController {
     return this.auth
       .preferences(this.userId(req), dto.language, dto.theme)
       .then((user) => ({ user }));
+  }
+
+  @Patch('profile')
+  async updateProfile(@Body() dto: UpdateProfileDto, @Req() req: Request) {
+    const user = await this.auth.updateProfile(this.userId(req), dto);
+    return { user };
   }
 }

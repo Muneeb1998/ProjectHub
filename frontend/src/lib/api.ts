@@ -25,10 +25,18 @@ export async function refreshCsrf(): Promise<void> {
   csrfToken = (await res.json()).csrfToken;
 }
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  return request<T>(`/api/auth/${path}`, method, body);
+}
+
+export async function apiRequest<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  return request<T>(`/api/${path}`, method, body);
+}
+
+async function request<T>(url: string, method: string, body?: unknown): Promise<T> {
   if (method !== 'GET' && !csrfToken) await refreshCsrf();
   let res: Response;
   try {
-    res = await fetch(`/api/auth/${path}`, {
+    res = await fetch(url, {
       method,
       credentials: 'same-origin',
       headers: {

@@ -25,9 +25,66 @@ model User {
   passwordResetTokenHash String?   @db.Char(64)
   passwordResetExpiresAt DateTime?
 
+  activeCompanyId String? @db.Char(36)
+  activeCompany   Company? @relation("UserActiveCompany", fields: [activeCompanyId], references: [id], onDelete: SetNull)
+  ownedCompanies  Company[] @relation("CompanyOwner")
+  memberships     CompanyMembership[]
+
   posts Post[]
 
   @@map("users")
+}
+
+model Company {
+  id            String   @id @default(uuid()) @db.Char(36)
+  name          String   @db.VarChar(150)
+  businessEmail String?  @db.VarChar(191)
+  description   String?  @db.Text
+  website       String?  @db.VarChar(2048)
+  ownerId       String   @db.Char(36)
+  owner         User     @relation("CompanyOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  activeUsers   User[]   @relation("UserActiveCompany")
+  roles         CompanyRole[]
+  memberships   CompanyMembership[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([ownerId])
+  @@map("companies")
+}
+
+model CompanyRole {
+  id          String   @id @default(uuid()) @db.Char(36)
+  companyId   String   @db.Char(36)
+  key         String   @db.VarChar(32)
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  memberships CompanyMembership[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([companyId, key])
+  @@unique([companyId, name])
+  @@unique([companyId, id])
+  @@map("company_roles")
+}
+
+model CompanyMembership {
+  id        String      @id @default(uuid()) @db.Char(36)
+  companyId String      @db.Char(36)
+  userId    String      @db.Char(36)
+  roleId    String      @db.Char(36)
+  company   Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      CompanyRole @relation(fields: [companyId, roleId], references: [companyId, id], onDelete: Restrict)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([companyId, userId])
+  @@index([userId])
+  @@index([roleId])
+  @@map("company_memberships")
 }
 
 model Session {
