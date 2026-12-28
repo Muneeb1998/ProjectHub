@@ -14,44 +14,24 @@ const defaultRoles = [
 export class CompaniesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async activeForUser(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { activeCompanyId: true },
-    });
-    if (!user?.activeCompanyId) throw new NotFoundException('company.required');
-
-    const membership = await this.prisma.companyMembership.findUnique({
-      where: { companyId_userId: { companyId: user.activeCompanyId, userId } },
-      select: {
-        role: { select: { key: true } },
-        company: {
-          select: { id: true, name: true, businessEmail: true, website: true, description: true },
-        },
-      },
-    });
-    if (!membership) throw new NotFoundException('company.notFound');
-    return { company: membership.company, role: membership.role.key };
-  }
-
-  async updateActiveForOwner(userId: string, dto: UpdateCompanyDto) {
+  async updateForCompanyUser(userId: string, companyId: string, dto: UpdateCompanyDto) {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
         where: { id: userId },
         select: { activeCompanyId: true },
       });
-      if (!user?.activeCompanyId) throw new NotFoundException('company.required');
+      if (!user) throw new ForbiddenException('auth.sessionExpired');
+      if (!user.activeCompanyId) throw new NotFoundException('company.required');
+      if (user.activeCompanyId !== companyId) throw new NotFoundException('company.notFound');
 
       const membership = await tx.companyMembership.findUnique({
-        where: { companyId_userId: { companyId: user.activeCompanyId, userId } },
-        select: { role: { select: { key: true } } },
+        where: { companyId_userId: { companyId, userId } },
+        select: { id: true },
       });
       if (!membership) throw new NotFoundException('company.notFound');
-      if (membership.role.key !== 'OWNER')
-        throw new ForbiddenException('company.settingsForbidden');
 
       const company = await tx.company.update({
-        where: { id: user.activeCompanyId },
+        where: { id: companyId },
         data: {
           name: dto.name.trim(),
           businessEmail: dto.businessEmail?.trim().toLowerCase() || null,

@@ -727,6 +727,22 @@ input:-webkit-autofill:active {
   color: var(--destructive);
   border-color: color-mix(in srgb, var(--destructive) 20%, transparent);
 }
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes toast-exit {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+}
 .auth-form > .notice {
   margin: 0;
 }
@@ -743,13 +759,6 @@ input:-webkit-autofill:active {
   display: flex;
   flex-direction: column;
   gap: 5px;
-}
-.loading-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--muted-foreground);
 }
 .signed-in-chip {
   font-size: 10px;
@@ -811,7 +820,7 @@ input:-webkit-autofill:active {
   font-size: 11px;
   color: var(--muted-foreground);
 }
-.workspace-state .form-subtitle {
+.verification-pending-page .form-subtitle {
   margin-bottom: 25px;
 }
 .dashboard-shell {

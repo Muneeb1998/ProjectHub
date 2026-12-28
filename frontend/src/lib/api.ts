@@ -19,6 +19,14 @@ export class ApiError extends Error {
   }
 }
 let csrfToken = '';
+const publicAuthEndpoints = new Set([
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/forgot-password',
+  '/api/auth/reset-password',
+  '/api/auth/verify-email',
+]);
+
 export async function refreshCsrf(): Promise<void> {
   const res = await fetch('/api/auth/csrf', { credentials: 'same-origin' });
   if (!res.ok) throw new ApiError(res.status, res.status === 429 ? 'rateLimit' : 'networkError');
@@ -51,6 +59,9 @@ async function request<T>(url: string, method: string, body?: unknown): Promise<
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 403 && data.message === 'auth.csrf') await refreshCsrf();
+    if (res.status === 401 && !publicAuthEndpoints.has(url.split('?')[0])) {
+      window.dispatchEvent(new Event('projecthub:session-expired'));
+    }
     throw new ApiError(
       res.status,
       res.status === 429

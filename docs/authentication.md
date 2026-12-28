@@ -1,0 +1,39 @@
+# Authentication feedback
+
+## Email verification routes
+
+- The signed-in verification-pending screen is `/verify-email`.
+- Opening `/verify-email` with an already verified account redirects to `/dashboard`.
+- The dashboard sends users without an active company to `/company/setup`.
+- Verification emails link to `/verify-email/:token`, which verifies the address
+  automatically and then directs the user to the appropriate company setup or dashboard.
+
+## Implemented behavior
+
+- Invalid credentials on the login form appear in a localized, dismissible toast with
+  entrance and exit motion. The animation respects reduced-motion preferences.
+- The login form remains on `/login` after invalid credentials. This expected `401`
+  response does not trigger the expired-session redirect.
+- A `401` from another protected API request signals the app to clear its local signed-in
+  user state. The route guard then redirects private routes to `/login`.
+- Field validation and non-authentication request errors continue to use their existing
+  inline form feedback.
+
+## Main files
+
+- `frontend/src/lib/api.ts` separates public authentication `401` responses from
+  unauthorized protected API responses.
+- `frontend/src/App.tsx` listens for the expired-session signal and clears the user.
+- `frontend/src/routes/app-routes.tsx` redirects private routes when no user is signed in.
+- `frontend/src/components/ui/toast-provider.tsx` provides the shared accessible toast.
+- `frontend/src/features/auth/auth-form.tsx` sends invalid-credential feedback to the toast.
+- `lang/locales/de.json` and `lang/locales/en.json` contain localized toast text.
+
+## Verification
+
+- Frontend typecheck and production build passed in Docker.
+- A dummy invalid-credential login attempt displayed the localized error toast and kept
+  the browser on `/login`.
+- Opening `/company/settings` without an authenticated session redirected to `/login`.
+- The central expired-session event is implemented and compiled. An API `401` arriving
+  while an already-authenticated page is open has not yet been manually simulated.

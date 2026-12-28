@@ -22,7 +22,6 @@ export class SessionSignInService {
           select: { companyId: true },
         })
       : null;
-    req.session.activeCompanyId = membership?.companyId;
     if (user?.activeCompanyId && !membership) {
       await this.prisma.user.update({ where: { id }, data: { activeCompanyId: null } });
     }

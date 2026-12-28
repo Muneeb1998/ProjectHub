@@ -8,7 +8,6 @@ export type CompanySettings = {
 };
 
 type CompanyRecord = CompanySettings & { id: string };
-type ActiveCompanyResponse = { company: CompanyRecord; role: string };
 
 function toCompanySettings(company: CompanySettings): CompanySettings {
   return {
@@ -17,14 +16,6 @@ function toCompanySettings(company: CompanySettings): CompanySettings {
     website: company.website,
     description: company.description,
   };
-}
-
-export async function getActiveCompanySettings(): Promise<{
-  company: CompanySettings;
-  canEdit: boolean;
-}> {
-  const { company, role } = await apiRequest<ActiveCompanyResponse>('companies/active');
-  return { company: toCompanySettings(company), canEdit: role === 'OWNER' };
 }
 
 export async function updateActiveCompanySettings(

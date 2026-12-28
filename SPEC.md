@@ -68,30 +68,38 @@ Start with account and company setup.
 ## 4. Roles, project membership, and authorization
 
 Each company receives four predefined role records: Owner, Admin, Manager, and
-Member. Memberships reference a role record belonging to their company. Custom role
-creation and tag-based permissions are deferred. Trash permissions are an explicit
-MVP exception: the Owner may grant them separately to company members.
+Member. Memberships reference a role record belonging to their company. The system
+maintains a fixed permission catalog and stores role assignments per company in
+`CompanyRolePermission`. The Owner can configure permissions for the company's four
+roles. The Owner retains full company access and cannot remove that access through
+the role-permission settings. Custom role creation and tag-based permissions are
+deferred. Permission catalog entries are added incrementally with each feature. The
+initial catalog covers Settings for Company, Invitations, Roles, and Members.
 
 The Owner has full access within their company. All other users, including Admins
 and Managers, may access only projects to which they are assigned. This replaces
 an earlier proposal that Admins could see every company project.
 
-| Capability                                                    | Owner | Admin             | Manager         | Member                           |
-| ------------------------------------------------------------- | ----- | ----------------- | --------------- | -------------------------------- |
-| Access all company projects                                   | Yes   | No                | No              | No                               |
-| Create projects                                               | Yes   | Yes               | Yes             | No                               |
-| Access assigned projects                                      | Yes   | Yes               | Yes             | Yes                              |
-| Invite/revoke/resend company invitations                      | Yes   | Yes               | No              | No                               |
-| Manage project membership                                     | Yes   | Assigned projects | Managed project | No                               |
-| Create tasks                                                  | Yes   | Assigned projects | Managed project | Assigned projects; self-assigned |
-| Assign/reassign tasks                                         | Yes   | Assigned projects | Managed project | No                               |
-| Edit task title, description, priority, due date              | Yes   | Assigned projects | Managed project | No after creation                |
-| Update task status, including Done                            | Yes   | Assigned projects | Managed project | Own assigned tasks only          |
-| Move tasks to Trash                                           | Yes   | Assigned projects | Managed project | No                               |
-| Change project Manager                                        | Yes   | Assigned projects | No              | No                               |
-| Transfer company ownership/delete company                     | Yes   | No                | No              | No                               |
-| Update company name, business email, website, and description | Yes   | No                | No              | No                               |
-| Grant/revoke Trash permissions                                | Yes   | No                | No              | No                               |
+| Capability                                                                    | Owner | Admin             | Manager         | Member                           |
+| ----------------------------------------------------------------------------- | ----- | ----------------- | --------------- | -------------------------------- |
+| Access all company projects                                                   | Yes   | No                | No              | No                               |
+| Create projects                                                               | Yes   | Yes               | Yes             | No                               |
+| Access assigned projects                                                      | Yes   | Yes               | Yes             | Yes                              |
+| Invite/revoke/resend company invitations                                      | Yes   | Yes               | No              | No                               |
+| Manage project membership                                                     | Yes   | Assigned projects | Managed project | No                               |
+| Create tasks                                                                  | Yes   | Assigned projects | Managed project | Assigned projects; self-assigned |
+| Assign/reassign tasks                                                         | Yes   | Assigned projects | Managed project | No                               |
+| Edit task title, description, priority, due date                              | Yes   | Assigned projects | Managed project | No after creation                |
+| Update task status, including Done                                            | Yes   | Assigned projects | Managed project | Own assigned tasks only          |
+| Move tasks to Trash                                                           | Yes   | Assigned projects | Managed project | No                               |
+| Change project Manager                                                        | Yes   | Assigned projects | No              | No                               |
+| Transfer company ownership/delete company                                     | Yes   | No                | No              | No                               |
+| Update company name, business email, website, and description (initial grant) | Yes   | No                | No              | No                               |
+| Configure permissions for the four fixed roles                                | Yes   | No                | No              | No                               |
+
+Settings permissions are configurable by the Owner. The table shows initial grants;
+Owner access always remains enabled. For example, another role may update company
+details only when it has the `settings.company.update` grant.
 
 Project creation selects members from the current company's existing members.
 Only project members and the company Owner can access the project. Task assignees
@@ -186,7 +194,7 @@ Projects and tasks are soft-deleted first and appear in Trash. They can be resto
 or permanently deleted before automatic permanent deletion after fourteen days.
 
 - Owner always has Trash access and actions within their company.
-- Everyone else needs explicit permissions, granted/revoked only by Owner:
+- Everyone else needs the corresponding role permission, configured by the Owner:
   `trash.view`, `trash.restore`, `trash.delete_permanently`.
 - View permission controls the menu and listing. Restoration/purge additionally
   require the respective action permission and valid project access.
@@ -240,7 +248,10 @@ Data design (to refine before migrations):
 - CompanyRole: company-scoped predefined role record. Create the four defaults with
   each company; custom role management is deferred.
 - CompanyMembership: user/company pair, role record, lifecycle metadata.
-- MemberPermission: explicit company-member Trash grants; no custom-role editor yet.
+- Permission: global fixed catalog of system-defined permission keys and categories.
+- CompanyRolePermission: company, fixed role, and permission assignment. A present
+  row means the permission is enabled for that role in that company. The initial
+  permission catalog covers the four Settings areas and grows with later features.
 - CompanyInvitation: company, normalized email, invited role, inviter, expiry/status.
 - Project: company, designated Manager, core fields, deletion state.
 - ProjectMembership: selected company membership linked to project.

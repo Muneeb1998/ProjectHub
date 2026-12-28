@@ -12,6 +12,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  ShieldCheck,
   Sun,
   Trash2,
   LayoutDashboard,
@@ -22,7 +23,9 @@ import { Notice } from '@/features/auth/notice';
 import { api, apiRequest, ApiError, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { CompanySettingsForm } from '@/features/companies/company-settings-form';
+import { useAccessControl } from '@/contexts/access-control.context';
 import { ProfileDetails } from '@/features/account/profile-details';
+import { RolePermissionsSettings } from '@/features/roles/role-permissions-settings';
 
 export function DashboardPage({
   user,
@@ -31,9 +34,11 @@ export function DashboardPage({
 }: {
   user: User;
   onUser: (user: User) => void;
-  view?: 'dashboard' | 'company-settings' | 'profile';
+  view?: 'dashboard' | 'company-settings' | 'permissions' | 'profile';
 }) {
   const navigate = useNavigate();
+  const { role } = useAccessControl();
+  const canManagePermissions = role === 'OWNER';
   const { t, language, theme, setTheme } = usePreferences();
   const [error, setError] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -45,7 +50,9 @@ export function DashboardPage({
     const savedState = window.localStorage.getItem('projecthub-sidebar');
     return window.matchMedia('(max-width: 640px)').matches || savedState === 'collapsed';
   });
-  const [settingsOpen, setSettingsOpen] = useState(view === 'company-settings');
+  const [settingsOpen, setSettingsOpen] = useState(
+    view === 'company-settings' || view === 'permissions',
+  );
   useEffect(() => {
     if (window.matchMedia('(max-width: 640px)').matches) return;
     window.localStorage.setItem('projecthub-sidebar', collapsed ? 'collapsed' : 'expanded');
@@ -143,7 +150,7 @@ export function DashboardPage({
           </NavLink>
           <div className="dashboard-settings-group">
             <button
-              className={`dashboard-nav-link dashboard-settings-toggle${view === 'company-settings' ? ' active' : ''}`}
+              className={`dashboard-nav-link dashboard-settings-toggle${view === 'company-settings' || view === 'permissions' ? ' active' : ''}`}
               type="button"
               onClick={() => {
                 if (collapsed) {
@@ -166,13 +173,26 @@ export function DashboardPage({
               )}
             </button>
             {settingsOpen && !collapsed && (
-              <NavLink
-                to="/company/settings"
-                className={({ isActive }) => `dashboard-subnav-link${isActive ? ' active' : ''}`}
-              >
-                <Building2 size={15} />
-                <span>{t('company')}</span>
-              </NavLink>
+              <>
+                <NavLink
+                  to="/company/settings"
+                  className={({ isActive }) => `dashboard-subnav-link${isActive ? ' active' : ''}`}
+                >
+                  <Building2 size={15} />
+                  <span>{t('company')}</span>
+                </NavLink>
+                {canManagePermissions && (
+                  <NavLink
+                    to="/company/permissions"
+                    className={({ isActive }) =>
+                      `dashboard-subnav-link${isActive ? ' active' : ''}`
+                    }
+                  >
+                    <ShieldCheck size={15} />
+                    <span>{t('rolePermissionsNav')}</span>
+                  </NavLink>
+                )}
+              </>
             )}
           </div>
         </nav>
@@ -285,6 +305,12 @@ export function DashboardPage({
           <>
             <h1 className="dashboard-page-title">{t('companySettings')}</h1>
             <CompanySettingsForm />
+          </>
+        )}
+        {view === 'permissions' && (
+          <>
+            <h1 className="dashboard-page-title">{t('rolePermissionsTitle')}</h1>
+            <RolePermissionsSettings />
           </>
         )}
         {view === 'profile' && (

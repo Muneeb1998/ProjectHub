@@ -71,7 +71,7 @@ export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<string
         <>
           <Notice message={t('verified')} />
           <Button asChild className="w-full">
-            <Link to="/workspace">
+            <Link to="/verify-email">
               {t('continue')}
               <ArrowRight size={16} />
             </Link>
@@ -79,8 +79,8 @@ export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<string
         </>
       )}
       {state !== 'pending' && (
-        <Link className="back-link" to="/workspace">
-          {t('workspace')}
+        <Link className="back-link" to="/verify-email">
+          {t('backToVerification')}
           <ArrowRight size={14} />
         </Link>
       )}

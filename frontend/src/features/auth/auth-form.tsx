@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Notice } from '@/features/auth/notice';
 import { api, apiRequest, ApiError, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
+import { useToast } from '@/components/ui/toast-provider';
 
 export function AuthForm({
   kind,
@@ -28,6 +29,7 @@ export function AuthForm({
   onReset?: () => void;
 }) {
   const { t, language, theme } = usePreferences();
+  const toast = useToast();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -91,7 +93,7 @@ export function AuthForm({
         });
         onUser(result.user);
         if (register || !result.user.emailVerifiedAt) {
-          navigate('/workspace');
+          navigate('/verify-email');
         } else {
           const companies = await apiRequest<{ activeCompanyId: string | null }>('companies');
           navigate(companies.activeCompanyId ? '/dashboard' : '/company/setup');
@@ -99,6 +101,10 @@ export function AuthForm({
       }
     } catch (e) {
       if (e instanceof ApiError) {
+        if (kind === 'login' && e.status === 401) {
+          toast.error(t(e.code));
+          return;
+        }
         setError(e.code);
         setFields(e.fields);
         setRequestId(e.status >= 500 ? e.requestId || '' : '');

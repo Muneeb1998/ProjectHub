@@ -10,8 +10,6 @@ export class DashboardController {
   async getDashboard(@Req() req: Request) {
     const userId = req.session.userId;
     if (!userId) throw new UnauthorizedException('auth.sessionExpired');
-    const response = await this.dashboard.getDashboard(userId);
-    req.session.activeCompanyId = response.company.id;
-    return response;
+    return this.dashboard.getDashboard(userId);
   }
 }

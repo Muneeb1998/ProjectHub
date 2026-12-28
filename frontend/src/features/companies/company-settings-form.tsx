@@ -1,13 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Building2, Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '@/features/auth/notice';
-import { getActiveCompanySettings, updateActiveCompanySettings } from './company-settings.api';
+import { updateActiveCompanySettings } from './company-settings.api';
 import type { CompanySettings } from './company-settings.api';
 import { ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
+import { useAccessControl } from '@/contexts/access-control.context';
 
 const emptySettings: CompanySettings = {
   name: '',
@@ -18,34 +19,12 @@ const emptySettings: CompanySettings = {
 
 export function CompanySettingsForm() {
   const { t } = usePreferences();
-  const [settings, setSettings] = useState<CompanySettings>(emptySettings);
-  const [canEdit, setCanEdit] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loaded, setLoaded] = useState(false);
+  const { company, can, setCompany } = useAccessControl();
+  const canEdit = can('settings.company.update');
+  const [settings, setSettings] = useState<CompanySettings>(() => company ?? emptySettings);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    void getActiveCompanySettings()
-      .then(({ company, canEdit }) => {
-        if (active) {
-          setSettings(company);
-          setCanEdit(canEdit);
-          setLoaded(true);
-        }
-      })
-      .catch((cause: unknown) => {
-        if (active) setError(cause instanceof ApiError ? cause.code : 'networkError');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,30 +32,15 @@ export function CompanySettingsForm() {
     setError('');
     setSaved(false);
     try {
-      setSettings(await updateActiveCompanySettings(settings));
+      const updatedCompany = await updateActiveCompanySettings(settings);
+      setSettings(updatedCompany);
+      setCompany(updatedCompany);
       setSaved(true);
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.code : 'networkError');
     } finally {
       setBusy(false);
     }
-  }
-
-  if (loading) {
-    return (
-      <div className="company-settings-content company-settings-state" role="status">
-        <Loader2 className="animate-spin" size={18} />
-        <span>{t('pending')}</span>
-      </div>
-    );
-  }
-
-  if (!loaded) {
-    return (
-      <section className="company-settings-content" aria-label={t('companySettings')}>
-        <div className="company-settings-state">{error && <Notice message={t(error)} error />}</div>
-      </section>
-    );
   }
 
   return (

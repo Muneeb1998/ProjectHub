@@ -5,7 +5,7 @@ import { Notice } from '@/features/auth/notice';
 import { api, ApiError, refreshCsrf, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
-export function WorkspacePage({
+export function EmailVerificationPendingPage({
   user,
   onUser,
   onLogout,
@@ -41,7 +41,7 @@ export function WorkspacePage({
     }
   }
   return (
-    <div className="auth-form-wrap workspace-state">
+    <div className="auth-form-wrap verification-pending-page">
       <div className="signed-in-chip">
         <span />
         <span>

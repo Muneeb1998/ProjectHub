@@ -29,6 +29,7 @@ model User {
   activeCompany   Company? @relation("UserActiveCompany", fields: [activeCompanyId], references: [id], onDelete: SetNull)
   ownedCompanies  Company[] @relation("CompanyOwner")
   memberships     CompanyMembership[]
+  sentInvitations CompanyInvitation[] @relation("CompanyInvitationSender")
 
   posts Post[]
 
@@ -46,6 +47,7 @@ model Company {
   activeUsers   User[]   @relation("UserActiveCompany")
   roles         CompanyRole[]
   memberships   CompanyMembership[]
+  invitations   CompanyInvitation[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -61,6 +63,8 @@ model CompanyRole {
   description String?  @db.VarChar(500)
   company     Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
   memberships CompanyMembership[]
+  invitations CompanyInvitation[]
+  permissionAssignments CompanyRolePermission[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -68,6 +72,54 @@ model CompanyRole {
   @@unique([companyId, name])
   @@unique([companyId, id])
   @@map("company_roles")
+}
+
+model Permission {
+  id                     String                  @id @default(uuid()) @db.Char(36)
+  key                    String                  @unique @db.VarChar(100)
+  category               String                  @db.VarChar(100)
+  roleAssignments        CompanyRolePermission[]
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+
+  @@map("permissions")
+}
+
+model CompanyRolePermission {
+  id           String      @id @default(uuid()) @db.Char(36)
+  companyId    String      @db.Char(36)
+  roleId       String      @db.Char(36)
+  permissionId String      @db.Char(36)
+  role         CompanyRole @relation(fields: [companyId, roleId], references: [companyId, id], onDelete: Cascade)
+  permission   Permission  @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([companyId, roleId, permissionId])
+  @@index([permissionId])
+  @@map("company_role_permissions")
+}
+
+model CompanyInvitation {
+  id         String      @id @default(uuid()) @db.Char(36)
+  companyId  String      @db.Char(36)
+  email      String      @db.VarChar(191)
+  roleId     String      @db.Char(36)
+  invitedById String     @db.Char(36)
+  tokenHash  String      @unique @db.Char(64)
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  role       CompanyRole @relation(fields: [companyId, roleId], references: [companyId, id], onDelete: Restrict)
+  invitedBy  User        @relation("CompanyInvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([companyId, email, createdAt])
+  @@index([companyId, roleId])
+  @@index([invitedById])
+  @@map("company_invitations")
 }
 
 model CompanyMembership {

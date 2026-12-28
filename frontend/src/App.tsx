@@ -31,12 +31,19 @@ export default function App() {
     }
   }
   useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null);
+    }
+    window.addEventListener('projecthub:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('projecthub:session-expired', handleSessionExpired);
+  }, []);
+  useEffect(() => {
     void bootstrap();
   }, []);
   if (booting)
     return (
       <AuthLayout>
-        <div className="loading-state" role="status">
+        <div className="flex items-center justify-center gap-2 text-muted-foreground" role="status">
           <Loader2 className="animate-spin" />
           <p>{t('pending')}</p>
         </div>
