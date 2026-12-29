@@ -7,6 +7,12 @@
 - The dashboard sends users without an active company to `/company/setup`.
 - Verification emails link to `/verify-email/:token`, which verifies the address
   automatically and then directs the user to the appropriate company setup or dashboard.
+- When the verified email matches an active company invitation and the user has no
+  existing company membership, verification accepts the oldest matching invitation,
+  creates the membership, and saves that company as active in the same transaction.
+- The verification route refreshes the signed-in user and company list after success.
+  The new active company sends the user to `/dashboard`; without a company or matching
+  invitation, the user goes to `/company/setup`.
 
 ## Implemented behavior
 

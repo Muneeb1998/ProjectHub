@@ -7,17 +7,18 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CircleAlert, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { usePreferences } from '@/lib/preferences';
 
 type Toast = {
   id: number;
   message: string;
-  variant: 'error';
+  variant: 'error' | 'success';
 };
 
 type ToastContextValue = {
   error: (message: string) => void;
+  success: (message: string) => void;
 };
 
 const Context = createContext<ToastContextValue | null>(null);
@@ -28,11 +29,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [closing, setClosing] = useState(false);
   const nextId = useRef(0);
 
-  const error = useCallback((message: string) => {
+  const showToast = useCallback((message: string, variant: Toast['variant']) => {
     nextId.current += 1;
     setClosing(false);
-    setToast({ id: nextId.current, message, variant: 'error' });
+    setToast({ id: nextId.current, message, variant });
   }, []);
+  const error = useCallback((message: string) => showToast(message, 'error'), [showToast]);
+  const success = useCallback((message: string) => showToast(message, 'success'), [showToast]);
 
   useEffect(() => {
     if (!toast) return;
@@ -59,16 +62,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Context.Provider value={{ error }}>
+    <Context.Provider value={{ error, success }}>
       {children}
       <div className="pointer-events-none fixed inset-x-0 top-[max(16px,env(safe-area-inset-top))] z-[1000] mx-auto w-[min(420px,calc(100vw-32px))] max-sm:top-[max(12px,env(safe-area-inset-top))] max-sm:w-[min(420px,calc(100vw-24px))]">
         {toast && (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex w-full items-start gap-[11px] rounded-xl border border-destructive/25 bg-card px-[13px] py-[14px] text-card-foreground shadow-[0_16px_40px_-22px_rgb(0_0_0_/_48%)] ${closing ? 'pointer-events-none animate-[toast-exit_160ms_ease-in_both]' : 'animate-[toast-enter_180ms_cubic-bezier(0.2,0.8,0.2,1)_both]'}`}
-            role="alert"
+            className={`pointer-events-auto flex w-full items-start gap-[11px] rounded-xl border px-[13px] py-[14px] shadow-[0_16px_40px_-22px_rgb(0_0_0_/_48%)] ${toast.variant === 'error' ? 'border-destructive/25 bg-card text-card-foreground' : 'border-[color-mix(in_srgb,var(--success-fg)_20%,transparent)] bg-[var(--success-bg)] text-[var(--success-fg)]'} ${closing ? 'pointer-events-none animate-[toast-exit_160ms_ease-in_both]' : 'animate-[toast-enter_180ms_cubic-bezier(0.2,0.8,0.2,1)_both]'}`}
+            role={toast.variant === 'error' ? 'alert' : 'status'}
           >
-            <CircleAlert className="mt-px shrink-0 text-destructive" size={18} aria-hidden="true" />
+            {toast.variant === 'error' ? (
+              <CircleAlert
+                className="mt-px shrink-0 text-destructive"
+                size={18}
+                aria-hidden="true"
+              />
+            ) : (
+              <CircleCheck className="mt-px shrink-0" size={18} aria-hidden="true" />
+            )}
             <p className="m-0 flex-1 text-[13px] leading-[1.55]">{toast.message}</p>
             <button
               type="button"

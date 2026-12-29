@@ -9,12 +9,15 @@
 - Login restores the saved active company. The backend company-switch endpoint checks
   membership before changing the saved company.
 - Company business email, description, and website are optional.
-- Company Owners can edit the company name, business email, website, and description
-  from Settings → Company settings. Other roles need the active company's
-  `settings.company.update` grant to save changes.
+- Company Owners can view and edit the company name, business email, website, and
+  description from Settings → Company. Other roles need `settings.company.view` to
+  read these details and the separate `settings.company.update` grant to save changes.
 - Company creation creates four company-scoped role records: Owner, Admin, Manager,
   and Member. The creator receives the Owner role membership in the same transaction.
-- Email invitation creation and acceptance are not implemented yet.
+- After email verification, a user with no existing company membership automatically
+  joins the oldest unexpired, unrevoked invitation matching their verified email.
+  The new membership and active-company selection are saved transactionally.
+- A verified user without a company or matching invitation is sent to company setup.
 
 ## Routes
 
@@ -23,6 +26,9 @@ Browser routes are handled by React Router:
 - `/company/setup` shows the company creation form to a verified signed-in user.
 - `/dashboard` shows the dashboard shell after the backend confirms active-company
   membership. A user without a company is redirected to company setup.
+- Opening `/verify-email/:token` verifies the user and, when a valid invitation matches
+  their email, joins that company. The frontend refreshes company state and redirects
+  the user to the dashboard.
 
 NestJS API routes use the global `/api` prefix:
 
@@ -32,6 +38,8 @@ NestJS API routes use the global `/api` prefix:
 - `PATCH /api/companies/active` switches active company after membership validation.
 - `GET /api/access/active` returns the active company, membership role, and effective
   permission keys for the shared frontend access-control context.
+- `GET /api/companies/active/settings` reads company profile fields and requires
+  `settings.company.view` for the active company.
 - `PATCH /api/companies/active/settings` updates the four company profile fields and
   requires `settings.company.update` for the active company. Owners always have it.
 - `GET /api/dashboard` returns dashboard data only when active-company membership

@@ -1,6 +1,7 @@
 export type CompanyRoleKey = 'OWNER' | 'ADMIN' | 'MANAGER' | 'MEMBER';
 
 export type CompanyPermissionKey =
+  | 'settings.company.view'
   | 'settings.company.update'
   | 'settings.invitations.view'
   | 'settings.invitations.create'
@@ -16,6 +17,11 @@ export const permissionGroups = [
     key: 'company',
     title: 'permissionGroupCompany',
     permissions: [
+      {
+        key: 'settings.company.view',
+        label: 'permissionCompanyView',
+        description: 'permissionCompanyViewDescription',
+      },
       {
         key: 'settings.company.update',
         label: 'permissionCompanyUpdate',
@@ -100,20 +106,6 @@ export const roleChoices = [
   icon: string;
 }>;
 
-const allPermissionKeys = permissionGroups.flatMap((group) =>
+export const allPermissionKeys = permissionGroups.flatMap((group) =>
   group.permissions.map((permission) => permission.key),
 ) as CompanyPermissionKey[];
-
-// Layout-only sample grants. These are not persisted defaults or policy decisions.
-export const previewRoleGrants: Record<CompanyRoleKey, CompanyPermissionKey[]> = {
-  OWNER: allPermissionKeys,
-  ADMIN: [
-    'settings.invitations.view',
-    'settings.invitations.create',
-    'settings.invitations.resend',
-    'settings.invitations.revoke',
-    'settings.members.view',
-  ],
-  MANAGER: ['settings.members.view'],
-  MEMBER: [],
-};

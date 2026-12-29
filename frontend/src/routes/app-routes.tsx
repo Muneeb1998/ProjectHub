@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthLayout } from '@/components/auth-layout';
 import { AuthForm } from '@/features/auth/auth-form';
 import { api, apiRequest, type User } from '@/lib/api';
@@ -8,7 +8,8 @@ import { VerifyEmailPage } from '@/pages/verify-email-page';
 import { EmailVerificationPendingPage } from '@/pages/email-verification-pending-page';
 import { DashboardPage } from '@/pages/dashboard-page';
 import { CompanySetupPage } from '@/pages/company-setup-page';
-import { AccessControlProvider } from '@/contexts/access-control.context';
+import { AcceptInvitationPage } from '@/pages/accept-invitation-page';
+import { AccessControlProvider, useAccessControl } from '@/contexts/access-control.context';
 
 type AppRoutesProps = {
   user: User | null;
@@ -33,6 +34,16 @@ function RequireVerifiedUser({ user }: Pick<AppRoutesProps, 'user'>) {
   return user.emailVerifiedAt ? <Outlet /> : <Navigate to="/verify-email" replace />;
 }
 
+function RequireInvitationAccount({ user }: Pick<AppRoutesProps, 'user'>) {
+  const location = useLocation();
+  if (!user) {
+    const returnTo = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to={`/login?returnTo=${encodeURIComponent(returnTo)}`} replace />;
+  }
+  if (!user.emailVerifiedAt) return <Navigate to="/verify-email" replace />;
+  return <Outlet />;
+}
+
 function AccessControlLayout() {
   return (
     <AccessControlProvider>
@@ -41,9 +52,17 @@ function AccessControlLayout() {
   );
 }
 
+function RequirePermission({ permission }: { permission: string }) {
+  const { can } = useAccessControl();
+  return can(permission) ? <Outlet /> : <Navigate to="/dashboard" replace />;
+}
+
 export function AppRoutes({ user, onUser, onLogout }: AppRoutesProps) {
   return (
     <Routes>
+      <Route element={<RequireInvitationAccount user={user} />}>
+        <Route path="/accept-invitation/:token" element={<AcceptInvitationPage />} />
+      </Route>
       <Route element={<AuthRouteLayout />}>
         <Route
           path="/"
@@ -117,14 +136,28 @@ export function AppRoutes({ user, onUser, onLogout }: AppRoutesProps) {
       <Route element={<RequireVerifiedUser user={user} />}>
         <Route element={<AccessControlLayout />}>
           <Route path="/dashboard" element={<DashboardPage user={user!} onUser={onUser} />} />
-          <Route
-            path="/company/settings"
-            element={<DashboardPage user={user!} onUser={onUser} view="company-settings" />}
-          />
+          <Route element={<RequirePermission permission="settings.company.view" />}>
+            <Route
+              path="/company/settings"
+              element={<DashboardPage user={user!} onUser={onUser} view="company-settings" />}
+            />
+          </Route>
           <Route
             path="/company/permissions"
             element={<DashboardPage user={user!} onUser={onUser} view="permissions" />}
           />
+          <Route element={<RequirePermission permission="settings.invitations.view" />}>
+            <Route
+              path="/company/invitations"
+              element={<DashboardPage user={user!} onUser={onUser} view="invitations" />}
+            />
+          </Route>
+          <Route element={<RequirePermission permission="settings.members.view" />}>
+            <Route
+              path="/company/members"
+              element={<DashboardPage user={user!} onUser={onUser} view="members" />}
+            />
+          </Route>
           <Route
             path="/profile"
             element={<DashboardPage user={user!} onUser={onUser} view="profile" />}

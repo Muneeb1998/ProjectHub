@@ -39,6 +39,7 @@
   --subtle: #7a8190;
   --success-bg: #eff8f2;
   --success-fg: #316348;
+  --warning-fg: #946200;
   --error-bg: #fdf0f2;
   --avatar-green: #e8f4ec;
   --avatar-green-fg: #41885c;
@@ -65,6 +66,7 @@
   --subtle: #8992a2;
   --success-bg: #1e3228;
   --success-fg: #a1dbb5;
+  --warning-fg: #d7a64b;
   --error-bg: #38212b;
   --avatar-green: #243a2c;
   --avatar-green-fg: #99d5ab;

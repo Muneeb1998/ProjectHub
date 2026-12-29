@@ -102,19 +102,74 @@ export class AuthService {
   }
 
   async verifyEmail(token: string) {
-    const result = await this.prisma.user.updateMany({
-      where: {
-        emailVerificationTokenHash: digest(token),
-        emailVerificationExpiresAt: { gt: new Date() },
-        emailVerifiedAt: null,
-      },
-      data: {
-        emailVerifiedAt: new Date(),
-        emailVerificationTokenHash: null,
-        emailVerificationExpiresAt: null,
-      },
+    const tokenHash = digest(token);
+    await this.prisma.$transaction(async (tx) => {
+      const now = new Date();
+      const user = await tx.user.findFirst({
+        where: {
+          emailVerificationTokenHash: tokenHash,
+          emailVerificationExpiresAt: { gt: now },
+          emailVerifiedAt: null,
+        },
+        select: { id: true, email: true },
+      });
+      if (!user) throw new BadRequestException('auth.invalidToken');
+
+      const verified = await tx.user.updateMany({
+        where: {
+          id: user.id,
+          emailVerificationTokenHash: tokenHash,
+          emailVerificationExpiresAt: { gt: now },
+          emailVerifiedAt: null,
+        },
+        data: {
+          emailVerifiedAt: now,
+          emailVerificationTokenHash: null,
+          emailVerificationExpiresAt: null,
+        },
+      });
+      if (!verified.count) throw new BadRequestException('auth.invalidToken');
+
+      const existingMembership = await tx.companyMembership.findFirst({
+        where: { userId: user.id },
+        select: { id: true },
+      });
+      if (existingMembership) return;
+
+      const ownedCompany = await tx.company.findFirst({
+        where: { ownerId: user.id },
+        select: { id: true },
+      });
+      if (ownedCompany) return;
+
+      const invitation = await tx.companyInvitation.findFirst({
+        where: {
+          email: user.email,
+          acceptedAt: null,
+          revokedAt: null,
+          expiresAt: { gt: now },
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { id: true, companyId: true, roleId: true },
+      });
+      if (!invitation) return;
+
+      await tx.companyMembership.create({
+        data: {
+          companyId: invitation.companyId,
+          userId: user.id,
+          roleId: invitation.roleId,
+        },
+      });
+      await tx.companyInvitation.update({
+        where: { id: invitation.id },
+        data: { acceptedAt: now },
+      });
+      await tx.user.update({
+        where: { id: user.id },
+        data: { activeCompanyId: invitation.companyId },
+      });
     });
-    if (!result.count) throw new BadRequestException('auth.invalidToken');
   }
 
   async resend(id: string): Promise<void> {

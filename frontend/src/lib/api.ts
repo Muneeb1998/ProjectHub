@@ -62,16 +62,25 @@ async function request<T>(url: string, method: string, body?: unknown): Promise<
     if (res.status === 401 && !publicAuthEndpoints.has(url.split('?')[0])) {
       window.dispatchEvent(new Event('projecthub:session-expired'));
     }
-    throw new ApiError(
-      res.status,
+    const responseCode = typeof data.message === 'string' ? data.message : '';
+    const isGenericHttpMessage =
+      !responseCode ||
+      responseCode === 'Unauthorized' ||
+      responseCode === 'Forbidden' ||
+      responseCode === 'Internal Server Error';
+    const code =
       res.status === 429
         ? 'rateLimit'
-        : typeof data.message === 'string'
-          ? data.message
-          : 'genericError',
-      data.errors,
-      data.requestId,
-    );
+        : !isGenericHttpMessage
+          ? responseCode
+          : res.status === 401
+            ? 'auth.sessionExpired'
+            : res.status === 403
+              ? 'permission.denied'
+              : res.status >= 500
+                ? 'errors.internal'
+                : 'genericError';
+    throw new ApiError(res.status, code, data.errors, data.requestId);
   }
   if (data.csrfToken) csrfToken = data.csrfToken;
   return data as T;

@@ -70,9 +70,12 @@ Start with account and company setup.
 Each company receives four predefined role records: Owner, Admin, Manager, and
 Member. Memberships reference a role record belonging to their company. The system
 maintains a fixed permission catalog and stores role assignments per company in
-`CompanyRolePermission`. The Owner can configure permissions for the company's four
-roles. The Owner retains full company access and cannot remove that access through
-the role-permission settings. Custom role creation and tag-based permissions are
+`CompanyRolePermission`. The actual company owner, identified by `Company.ownerId`,
+can configure permissions for all four role records, including the `OWNER` role.
+Company-owner identity is separate from role assignment. The actual company owner
+retains full company access regardless of the `OWNER` role's configured grants.
+Other members assigned the `OWNER` role receive that role's configured grants like
+members of the other roles. Custom role creation and tag-based permissions are
 deferred. Permission catalog entries are added incrementally with each feature. The
 initial catalog covers Settings for Company, Invitations, Roles, and Members.
 
@@ -95,11 +98,13 @@ an earlier proposal that Admins could see every company project.
 | Change project Manager                                                        | Yes   | Assigned projects | No              | No                               |
 | Transfer company ownership/delete company                                     | Yes   | No                | No              | No                               |
 | Update company name, business email, website, and description (initial grant) | Yes   | No                | No              | No                               |
+| View company name, business email, website, and description                   | Yes   | Configurable      | Configurable    | Configurable                     |
 | Configure permissions for the four fixed roles                                | Yes   | No                | No              | No                               |
 
 Settings permissions are configurable by the Owner. The table shows initial grants;
-Owner access always remains enabled. For example, another role may update company
-details only when it has the `settings.company.update` grant.
+Owner access always remains enabled. Company details can be read only with the
+`settings.company.view` grant, and updated only with the separate
+`settings.company.update` grant.
 
 Project creation selects members from the current company's existing members.
 Only project members and the company Owner can access the project. Task assignees
@@ -113,8 +118,9 @@ it. Removing the designated Manager must include selecting a replacement.
 
 Proposed defaults requiring review during membership implementation:
 
-- Only Owner changes company roles, removes company members, and appoints Admins;
-  Admin may invite only Managers or Members, avoiding unapproved privilege escalation.
+- Only Owner changes existing company-member roles and removes members. Owner and Admin
+  may invite Admins, Managers, or Members when granted invitation permission. Owner role
+  is never assignable through an invitation.
 - Manager selection uses company members with the Manager role. A second company-role
   Manager cannot be added to the same project in MVP; multiple project managers are deferred.
 - Each company has one Owner. Ownership transfer requires an active verified member
@@ -159,6 +165,9 @@ assignee, optional due date/time, created/updated timestamps, soft-deletion meta
 - Each user can change and persist language and theme in their profile.
 - Theme defaults to device settings; explicit Light and Dark options are available.
 - Responsive desktop/mobile layout, clean visual style, and both light/dark themes.
+- Prefer Tailwind utility classes for component and feature styling, including responsive
+  states. Keep `frontend/src/index.css` for resets, shared theme tokens, keyframes, and
+  genuinely global rules rather than adding feature-specific selectors.
 - Translatable UI, validation messages, notification text, and application emails.
   User-written project/task/comment content is not automatically translated.
 - The entire MVP uses `Europe/Berlin`: CET in winter and CEST in summer.
@@ -296,6 +305,10 @@ Route names and exact payloads are proposed during each feature, not fixed here.
 - Test cross-company and cross-project denial, including valid IDs from another tenant.
 - Transactional membership removal/unassignment; idempotent mail jobs and cleanup.
 - API/frontend error, loading, empty, expired-session, and forbidden states.
+- Transient action success and failure messages use the shared animated toast so
+  feedback is consistent across the interface. Keep field-level validation next to
+  its field, and keep persistent flow states, loading, empty, and access information
+  in the page.
 - Accessible labels, keyboard navigation, visible focus, and theme contrast.
 - Document data backup/recovery steps and production environment requirements.
 
@@ -390,7 +403,12 @@ implemented. The frontend uses shadcn/ui primitives and Tailwind CSS, with an
 illustrative project preview clearly separate from persisted account data.
 Mailpit is configured for local email. Company creation, per-company default role
 records, Owner membership, saved active-company selection, and company switching API
-are implemented. Invitation acceptance and company-switching UI remain pending.
+are implemented. The company-invitation persistence schema and invitation create/email
+flow are implemented. Invitation listing, token acceptance for matching verified users,
+and automatic acceptance during verification are implemented. Resend/revoke are
+implemented. Fixed-role permission grants are persisted per company and enforced by
+the global permission guard. Company-switching UI and project/task milestones remain
+pending.
 The dashboard route requires a company membership.
 Local builds and isolated database authentication tests are available. Production
 hosting, background email retries, full OpenAPI coverage, company authorization,

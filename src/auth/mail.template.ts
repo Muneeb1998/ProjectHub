@@ -1,6 +1,6 @@
 import { createTranslator, resolveLanguage } from '../i18n/translations.js';
 
-export type MailKind = 'verify' | 'reset';
+export type MailKind = 'verify' | 'reset' | 'invite';
 
 const escapeHtml = (value: string): string =>
   value.replace(

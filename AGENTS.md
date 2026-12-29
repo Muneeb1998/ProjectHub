@@ -107,6 +107,10 @@ Use the full permission matrix in `SPEC.md`; the following constraints are manda
 - Use shadcn/ui as the reusable component foundation and Tailwind CSS for styling.
   Keep shared primitives in the frontend's `components/ui/` directory; compose them
   into feature components rather than duplicating controls or introducing another UI kit.
+- Prefer Tailwind utility classes for component layout, spacing, responsive behavior,
+  and interaction states. Do not add feature-specific selectors to `frontend/src/index.css`
+  when the styling can be expressed with Tailwind. Reserve that stylesheet for resets,
+  theme tokens, keyframes, and genuinely global rules.
 - Use shared semantic theme tokens for backgrounds, text, borders, and interaction
   states so light/dark styling stays consistent. Avoid scattered hardcoded colors.
 - Preserve accessible component behavior when customizing shadcn/ui. Verify focus,

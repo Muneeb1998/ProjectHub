@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ChevronUp,
   CircleUserRound,
+  Mail,
   Monitor,
   Moon,
   Palette,
@@ -16,6 +17,7 @@ import {
   Sun,
   Trash2,
   LayoutDashboard,
+  Users,
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Brand } from '@/components/brand';
@@ -24,6 +26,8 @@ import { api, apiRequest, ApiError, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { CompanySettingsForm } from '@/features/companies/company-settings-form';
 import { useAccessControl } from '@/contexts/access-control.context';
+import { CompanyInvitations } from '@/features/companies/company-invitations';
+import { CompanyMembers } from '@/features/companies/company-members';
 import { ProfileDetails } from '@/features/account/profile-details';
 import { RolePermissionsSettings } from '@/features/roles/role-permissions-settings';
 
@@ -34,11 +38,14 @@ export function DashboardPage({
 }: {
   user: User;
   onUser: (user: User) => void;
-  view?: 'dashboard' | 'company-settings' | 'permissions' | 'profile';
+  view?: 'dashboard' | 'company-settings' | 'permissions' | 'invitations' | 'members' | 'profile';
 }) {
   const navigate = useNavigate();
-  const { role } = useAccessControl();
-  const canManagePermissions = role === 'OWNER';
+  const { isCompanyOwner, can, canAny } = useAccessControl();
+  const canManagePermissions = isCompanyOwner;
+  const canViewSettingsMenu =
+    canManagePermissions ||
+    canAny(['settings.company.view', 'settings.invitations.view', 'settings.members.view']);
   const { t, language, theme, setTheme } = usePreferences();
   const [error, setError] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -50,9 +57,15 @@ export function DashboardPage({
     const savedState = window.localStorage.getItem('projecthub-sidebar');
     return window.matchMedia('(max-width: 640px)').matches || savedState === 'collapsed';
   });
-  const [settingsOpen, setSettingsOpen] = useState(
-    view === 'company-settings' || view === 'permissions',
-  );
+  const isSettingsView =
+    view === 'company-settings' ||
+    view === 'permissions' ||
+    view === 'invitations' ||
+    view === 'members';
+  const [settingsOpen, setSettingsOpen] = useState(isSettingsView);
+  useEffect(() => {
+    if (isSettingsView) setSettingsOpen(true);
+  }, [isSettingsView]);
   useEffect(() => {
     if (window.matchMedia('(max-width: 640px)').matches) return;
     window.localStorage.setItem('projecthub-sidebar', collapsed ? 'collapsed' : 'expanded');
@@ -148,53 +161,82 @@ export function DashboardPage({
             <LayoutDashboard size={17} strokeWidth={1.8} />
             <span>{t('dashboard')}</span>
           </NavLink>
-          <div className="dashboard-settings-group">
-            <button
-              className={`dashboard-nav-link dashboard-settings-toggle${view === 'company-settings' || view === 'permissions' ? ' active' : ''}`}
-              type="button"
-              onClick={() => {
-                if (collapsed) {
-                  navigate('/company/settings');
-                  return;
-                }
-                setSettingsOpen((value) => !value);
-              }}
-              aria-expanded={collapsed ? undefined : settingsOpen}
-              aria-label={t('settings')}
-              title={collapsed ? t('settings') : undefined}
-            >
-              <Settings size={17} strokeWidth={1.8} />
-              <span>{t('settings')}</span>
-              {!collapsed && (
-                <ChevronDown
-                  className={settingsOpen ? 'settings-chevron open' : 'settings-chevron'}
-                  size={15}
-                />
-              )}
-            </button>
-            {settingsOpen && !collapsed && (
-              <>
-                <NavLink
-                  to="/company/settings"
-                  className={({ isActive }) => `dashboard-subnav-link${isActive ? ' active' : ''}`}
-                >
-                  <Building2 size={15} />
-                  <span>{t('company')}</span>
-                </NavLink>
-                {canManagePermissions && (
-                  <NavLink
-                    to="/company/permissions"
-                    className={({ isActive }) =>
-                      `dashboard-subnav-link${isActive ? ' active' : ''}`
-                    }
-                  >
-                    <ShieldCheck size={15} />
-                    <span>{t('rolePermissionsNav')}</span>
-                  </NavLink>
+          {canViewSettingsMenu && (
+            <div className="dashboard-settings-group">
+              <button
+                className={`dashboard-nav-link dashboard-settings-toggle${isSettingsView ? ' active' : ''}`}
+                type="button"
+                onClick={() => {
+                  if (collapsed) {
+                    setCollapsed(false);
+                    setSettingsOpen(true);
+                    return;
+                  }
+                  setSettingsOpen((value) => !value);
+                }}
+                aria-expanded={collapsed ? undefined : settingsOpen}
+                aria-label={t('settings')}
+                title={collapsed ? t('settings') : undefined}
+              >
+                <Settings size={17} strokeWidth={1.8} />
+                <span>{t('settings')}</span>
+                {!collapsed && (
+                  <ChevronDown
+                    className={settingsOpen ? 'settings-chevron open' : 'settings-chevron'}
+                    size={15}
+                  />
                 )}
-              </>
-            )}
-          </div>
+              </button>
+              {settingsOpen && !collapsed && (
+                <>
+                  {can('settings.company.view') && (
+                    <NavLink
+                      to="/company/settings"
+                      className={({ isActive }) =>
+                        `dashboard-subnav-link${isActive ? ' active' : ''}`
+                      }
+                    >
+                      <Building2 size={15} />
+                      <span>{t('company')}</span>
+                    </NavLink>
+                  )}
+                  {canManagePermissions && (
+                    <NavLink
+                      to="/company/permissions"
+                      className={({ isActive }) =>
+                        `dashboard-subnav-link${isActive ? ' active' : ''}`
+                      }
+                    >
+                      <ShieldCheck size={15} />
+                      <span>{t('rolePermissionsNav')}</span>
+                    </NavLink>
+                  )}
+                  {can('settings.invitations.view') && (
+                    <NavLink
+                      to="/company/invitations"
+                      className={({ isActive }) =>
+                        `dashboard-subnav-link${isActive ? ' active' : ''}`
+                      }
+                    >
+                      <Mail size={15} />
+                      <span>{t('invitations')}</span>
+                    </NavLink>
+                  )}
+                  {can('settings.members.view') && (
+                    <NavLink
+                      to="/company/members"
+                      className={({ isActive }) =>
+                        `dashboard-subnav-link${isActive ? ' active' : ''}`
+                      }
+                    >
+                      <Users size={15} />
+                      <span>{t('members')}</span>
+                    </NavLink>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </nav>
         <div className="dashboard-account-area" ref={accountMenuRef}>
           <button
@@ -311,6 +353,22 @@ export function DashboardPage({
           <>
             <h1 className="dashboard-page-title">{t('rolePermissionsTitle')}</h1>
             <RolePermissionsSettings />
+          </>
+        )}
+        {view === 'invitations' && (
+          <>
+            <h1 className="dashboard-page-title">{t('invitations')}</h1>
+            <CompanyInvitations
+              canCreate={can('settings.invitations.create')}
+              canResend={can('settings.invitations.resend')}
+              canRevoke={can('settings.invitations.revoke')}
+            />
+          </>
+        )}
+        {view === 'members' && (
+          <>
+            <h1 className="dashboard-page-title">{t('members')}</h1>
+            <CompanyMembers canInvite={can('settings.invitations.create')} />
           </>
         )}
         {view === 'profile' && (

@@ -18,11 +18,15 @@ export class MailService {
   async sendLink(
     email: string,
     token: string,
-    kind: 'verify' | 'reset',
+    kind: 'verify' | 'reset' | 'invite',
     language: string,
   ): Promise<void> {
     const link = new URL(
-      kind === 'verify' ? `/verify-email/${token}` : '/reset-password',
+      kind === 'verify'
+        ? `/verify-email/${token}`
+        : kind === 'reset'
+          ? '/reset-password'
+          : `/accept-invitation/${token}`,
       process.env.FRONTEND_URL || 'http://localhost:5173',
     );
     if (kind === 'reset') link.searchParams.set('token', token);

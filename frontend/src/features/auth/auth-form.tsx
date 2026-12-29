@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '@/features/auth/notice';
 import { api, apiRequest, ApiError, type User } from '@/lib/api';
+import { safeReturnTo } from '@/lib/navigation';
 import { usePreferences } from '@/lib/preferences';
 import { useToast } from '@/components/ui/toast-provider';
 
@@ -33,6 +34,7 @@ export function AuthForm({
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const returnTo = safeReturnTo(params.get('returnTo'));
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -94,6 +96,8 @@ export function AuthForm({
         onUser(result.user);
         if (register || !result.user.emailVerifiedAt) {
           navigate('/verify-email');
+        } else if (returnTo) {
+          navigate(returnTo);
         } else {
           const companies = await apiRequest<{ activeCompanyId: string | null }>('companies');
           navigate(companies.activeCompanyId ? '/dashboard' : '/company/setup');
@@ -290,7 +294,16 @@ export function AuthForm({
       {kind === 'login' || register ? (
         <p className="auth-switch">
           {t(register ? 'hasAccount' : 'noAccount')}{' '}
-          <Link to={register ? '/login' : '/register'} className="text-link">
+          <Link
+            to={
+              returnTo
+                ? `${register ? '/login' : '/register'}?returnTo=${encodeURIComponent(returnTo)}`
+                : register
+                  ? '/login'
+                  : '/register'
+            }
+            className="text-link"
+          >
             {t(register ? 'login' : 'register')}
             <ArrowUpRightSmall />
           </Link>

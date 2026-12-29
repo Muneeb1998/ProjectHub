@@ -47,6 +47,7 @@ export class PermissionGuard implements CanActivate {
         },
       },
       select: {
+        company: { select: { ownerId: true } },
         role: {
           select: {
             id: true,
@@ -56,7 +57,7 @@ export class PermissionGuard implements CanActivate {
       },
     });
     if (!membership) throw new NotFoundException('company.notFound');
-    if (membership.role.key === 'OWNER') {
+    if (membership.company.ownerId === userId) {
       request.companyAuthorization = {
         companyId,
         permissionKey: requiredPermission,

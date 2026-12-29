@@ -18,6 +18,11 @@ function toCompanySettings(company: CompanySettings): CompanySettings {
   };
 }
 
+export async function getActiveCompanySettings(): Promise<CompanySettings> {
+  const { company } = await apiRequest<{ company: CompanyRecord }>('companies/active/settings');
+  return toCompanySettings(company);
+}
+
 export async function updateActiveCompanySettings(
   settings: CompanySettings,
 ): Promise<CompanySettings> {

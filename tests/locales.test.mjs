@@ -21,6 +21,19 @@ test('backend account emails use the shared locale catalogs', () => {
   assert.match(englishEmail.html, /<html lang="en">/);
 });
 
+test('invitation emails use localized content and a single-use acceptance link', () => {
+  const link = 'http://localhost:5173/accept-invitation/secret-token';
+  const germanEmail = renderAccountEmail('invite', 'de', link);
+  const englishEmail = renderAccountEmail('invite', 'en', link);
+
+  assert.equal(germanEmail.subject, `ProjectHub — ${german['mail.invite.title']}`);
+  assert.equal(englishEmail.subject, `ProjectHub — ${english['mail.invite.title']}`);
+  assert.match(germanEmail.text, new RegExp(german['mail.invite.expiry']));
+  assert.match(englishEmail.html, new RegExp(`<html lang="en">`));
+  assert.ok(germanEmail.html.includes(link));
+  assert.ok(englishEmail.html.includes(link));
+});
+
 test('unsupported backend language falls back to German', () => {
   assert.equal(translate('fr', 'mail.verify.title'), german['mail.verify.title']);
 });

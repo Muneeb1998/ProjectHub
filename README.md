@@ -36,7 +36,7 @@ These features describe the target MVP; implementation is in progress. See
 - `src/app.controller.ts`: `GET /api` returns application status.
 - `src/auth/`: authentication, validated DTOs, session storage, and mail delivery.
 - `src/companies/`: company creation, membership listing, active-company switching,
-  and creation of each company's predefined role records.
+  and permission-protected invitation creation with local email delivery.
 - `src/dashboard/`: authenticated dashboard API and company-membership check.
 - `frontend/`: Vite, React Router, shadcn/ui primitives, Tailwind themes, and translations.
 - `src/prisma/`: shared database adapter and injectable Prisma service.
@@ -121,7 +121,8 @@ Existing query-string verification links remain supported until expiry. Sign in 
 German is the default language; appearance follows device preferences. Authenticated
 users can save language/appearance from the post-login account screen.
 The project board in the authentication layout is an illustrative preview.
-Company creation and project management are not available yet.
+Company creation and invitation creation are available; project and task management
+are still in progress.
 
 Passwords use Argon2id (12–128 characters); existing scrypt accounts upgrade when
 successfully authenticated. Sessions persist in MySQL with an eight-hour expiry.
@@ -137,20 +138,42 @@ retries and production Docker/HTTPS configuration remain pending. A production
 reverse proxy must preserve the correct origin and configure trusted forwarding
 before Secure sessions are enabled. No production deployment is included yet.
 
-API endpoints (all under `/api/auth`):
+Authentication API endpoints (under `/api/auth`):
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/csrf` | Create a session-bound CSRF token |
-| POST | `/register` | Create account, send verification, start session |
-| POST | `/login` | Authenticate and rotate session |
-| GET | `/me` | Read authenticated account fields |
-| POST | `/logout` | Destroy session |
-| POST | `/verify-email` | Consume a verification token |
-| POST | `/resend-verification` | Send a new link for current account |
-| POST | `/forgot-password` | Request reset; generic response |
-| POST | `/reset-password` | Consume reset token and change password |
-| PATCH | `/preferences` | Persist language and theme |
+| Method | Path                   | Purpose                                          |
+| ------ | ---------------------- | ------------------------------------------------ |
+| GET    | `/csrf`                | Create a session-bound CSRF token                |
+| POST   | `/register`            | Create account, send verification, start session |
+| POST   | `/login`               | Authenticate and rotate session                  |
+| GET    | `/me`                  | Read authenticated account fields                |
+| POST   | `/logout`              | Destroy session                                  |
+| POST   | `/verify-email`        | Consume a verification token                     |
+| POST   | `/resend-verification` | Send a new link for current account              |
+| POST   | `/forgot-password`     | Request reset; generic response                  |
+| POST   | `/reset-password`      | Consume reset token and change password          |
+| PATCH  | `/preferences`         | Persist language and theme                       |
+
+Company endpoints (under `/api/companies`):
+
+| Method | Path                             | Purpose                                                                |
+| ------ | -------------------------------- | ---------------------------------------------------------------------- |
+| GET    | `/active/members`                | List active-company members; requires `settings.members.view`          |
+| GET    | `/active/settings`               | Read company details; requires `settings.company.view`                 |
+| PATCH  | `/active/settings`               | Update company details; requires `settings.company.update`             |
+| GET    | `/active/invitations`            | List invitations; requires `settings.invitations.view`                 |
+| POST   | `/active/invitations`            | Create and email an invitation; requires `settings.invitations.create` |
+| POST   | `/active/invitations/:id/resend` | Resend an invitation; requires `settings.invitations.resend`           |
+| POST   | `/active/invitations/:id/revoke` | Revoke an invitation; requires `settings.invitations.revoke`           |
+
+Access endpoints (under `/api/access`):
+
+| Method | Path                         | Purpose                                     |
+| ------ | ---------------------------- | ------------------------------------------- |
+| GET    | `/active`                    | Read current role and effective permissions |
+| GET    | `/role-permissions`          | Read active-company role grants, Owner only |
+| PATCH  | `/role-permissions/:roleKey` | Save a fixed role's grants, Owner only      |
+
+`POST /api/companies/invitations/accept` accepts a matching invitation token.
 
 ## Verification
 

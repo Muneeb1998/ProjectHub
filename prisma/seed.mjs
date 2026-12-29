@@ -2,6 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { createDatabaseAdapter } from '../src/prisma/connection.mjs';
 
 const permissions = [
+  { key: 'settings.company.view', category: 'settings.company' },
   { key: 'settings.company.update', category: 'settings.company' },
   { key: 'settings.invitations.view', category: 'settings.invitations' },
   { key: 'settings.invitations.create', category: 'settings.invitations' },

@@ -24,5 +24,6 @@ import { SessionSignInService } from './session-sign-in.service.js';
     SessionSignInService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
+  exports: [MailService],
 })
 export class AuthModule {}

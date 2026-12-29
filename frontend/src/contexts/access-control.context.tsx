@@ -12,18 +12,16 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/features/auth/notice';
 import { getActiveAccessContext } from '@/lib/access-control.api';
-import type { CompanySettings } from '@/features/companies/company-settings.api';
 import { ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 type AccessControl = {
-  company: CompanySettings;
   role: string;
+  isCompanyOwner: boolean;
   permissions: readonly string[];
   can: (permission: string) => boolean;
   canAny: (permissions: readonly string[]) => boolean;
   canAll: (permissions: readonly string[]) => boolean;
-  setCompany: (company: CompanySettings) => void;
 };
 
 const AccessControlContext = createContext<AccessControl | null>(null);
@@ -36,10 +34,9 @@ export function useAccessControl() {
 
 export function AccessControlProvider({ children }: { children: ReactNode }) {
   const { t } = usePreferences();
-  const [access, setAccess] = useState<Omit<
-    AccessControl,
-    'can' | 'canAny' | 'canAll' | 'setCompany'
-  > | null>(null);
+  const [access, setAccess] = useState<Omit<AccessControl, 'can' | 'canAny' | 'canAll'> | null>(
+    null,
+  );
   const [failure, setFailure] = useState<{ code: string; status: number } | null>(null);
   const [retry, setRetry] = useState(0);
 
@@ -62,20 +59,16 @@ export function AccessControlProvider({ children }: { children: ReactNode }) {
     };
   }, [retry]);
 
-  const setCompany = useCallback((company: CompanySettings) => {
-    setAccess((current) => (current ? { ...current, company } : current));
-  }, []);
-
   const can = useCallback(
     (permission: string) =>
-      access?.role === 'OWNER' || access?.permissions.includes(permission) === true,
+      access?.isCompanyOwner || access?.permissions.includes(permission) === true,
     [access],
   );
   const canAny = useCallback((permissions: readonly string[]) => permissions.some(can), [can]);
   const canAll = useCallback((permissions: readonly string[]) => permissions.every(can), [can]);
   const value = useMemo(
-    () => (access ? { ...access, can, canAny, canAll, setCompany } : null),
-    [access, can, canAny, canAll, setCompany],
+    () => (access ? { ...access, can, canAny, canAll } : null),
+    [access, can, canAny, canAll],
   );
 
   if (failure?.code === 'company.required') return <Navigate to="/company/setup" replace />;
