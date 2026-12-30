@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, Loader2, LogOut, Mail, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Notice } from '@/features/auth/notice';
+import { Notice } from '@/components/auth/notice';
 import { api, ApiError, refreshCsrf, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 

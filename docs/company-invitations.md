@@ -29,6 +29,8 @@
 ## Routes
 
 - Browser route: `/company/invitations`
+- The route screen is `frontend/src/pages/company/invitations.tsx` and uses the shared
+  dashboard layout.
 - Browser route: `/accept-invitation/:token`
 - `GET /api/companies/active/invitations` returns unaccepted, unrevoked invitations
   for the active company and requires `settings.invitations.view`.

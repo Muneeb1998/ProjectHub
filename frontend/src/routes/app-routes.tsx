@@ -1,14 +1,20 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthLayout } from '@/components/auth-layout';
-import { AuthForm } from '@/features/auth/auth-form';
+import { AuthLayout } from '@/layouts/auth';
+import { AuthForm } from '@/components/auth/auth-form';
 import { api, apiRequest, type User } from '@/lib/api';
-import { LoginPage } from '@/pages/login-page';
-import { RegisterPage } from '@/pages/register-page';
-import { VerifyEmailPage } from '@/pages/verify-email-page';
-import { EmailVerificationPendingPage } from '@/pages/email-verification-pending-page';
-import { DashboardPage } from '@/pages/dashboard-page';
-import { CompanySetupPage } from '@/pages/company-setup-page';
-import { AcceptInvitationPage } from '@/pages/accept-invitation-page';
+import { LoginPage } from '@/pages/auth/login';
+import { RegisterPage } from '@/pages/auth/register';
+import { VerifyEmailPage } from '@/pages/verify-email';
+import { EmailVerificationPendingPage } from '@/pages/email-verification-pending';
+import { AppLayout } from '@/AppLayout';
+import { Dashboard } from '@/pages/dashboard';
+import { CompanySetupPage } from '@/pages/company/create';
+import { CompanySettingsPage } from '@/pages/company/settings';
+import { CompanyInvitationsPage } from '@/pages/company/invitations';
+import { CompanyMembersPage } from '@/pages/company/members';
+import { CompanyPermissionsPage } from '@/pages/company/permissions';
+import { ProfilePage } from '@/pages/profile';
+import { AcceptInvitationPage } from '@/pages/accept-invitation';
 import { AccessControlProvider, useAccessControl } from '@/contexts/access-control.context';
 
 type AppRoutesProps = {
@@ -135,33 +141,23 @@ export function AppRoutes({ user, onUser, onLogout }: AppRoutesProps) {
       </Route>
       <Route element={<RequireVerifiedUser user={user} />}>
         <Route element={<AccessControlLayout />}>
-          <Route path="/dashboard" element={<DashboardPage user={user!} onUser={onUser} />} />
-          <Route element={<RequirePermission permission="settings.company.view" />}>
+          <Route element={<AppLayout user={user!} onUser={onUser} />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route element={<RequirePermission permission="settings.company.view" />}>
+              <Route path="/company/settings" element={<CompanySettingsPage />} />
+            </Route>
             <Route
-              path="/company/settings"
-              element={<DashboardPage user={user!} onUser={onUser} view="company-settings" />}
+              path="/company/permissions"
+              element={<CompanyPermissionsPage />}
             />
+            <Route element={<RequirePermission permission="settings.invitations.view" />}>
+              <Route path="/company/invitations" element={<CompanyInvitationsPage />} />
+            </Route>
+            <Route element={<RequirePermission permission="settings.members.view" />}>
+              <Route path="/company/members" element={<CompanyMembersPage />} />
+            </Route>
+            <Route path="/profile" element={<ProfilePage user={user!} onUser={onUser} />} />
           </Route>
-          <Route
-            path="/company/permissions"
-            element={<DashboardPage user={user!} onUser={onUser} view="permissions" />}
-          />
-          <Route element={<RequirePermission permission="settings.invitations.view" />}>
-            <Route
-              path="/company/invitations"
-              element={<DashboardPage user={user!} onUser={onUser} view="invitations" />}
-            />
-          </Route>
-          <Route element={<RequirePermission permission="settings.members.view" />}>
-            <Route
-              path="/company/members"
-              element={<DashboardPage user={user!} onUser={onUser} view="members" />}
-            />
-          </Route>
-          <Route
-            path="/profile"
-            element={<DashboardPage user={user!} onUser={onUser} view="profile" />}
-          />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />

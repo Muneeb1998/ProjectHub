@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Notice } from '@/features/auth/notice';
+import { Notice } from './notice';
 import { api, apiRequest, ApiError, type User } from '@/lib/api';
 import { safeReturnTo } from '@/lib/navigation';
 import { usePreferences } from '@/lib/preferences';

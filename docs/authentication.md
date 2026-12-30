@@ -32,7 +32,7 @@
 - `frontend/src/App.tsx` listens for the expired-session signal and clears the user.
 - `frontend/src/routes/app-routes.tsx` redirects private routes when no user is signed in.
 - `frontend/src/components/ui/toast-provider.tsx` provides the shared accessible toast.
-- `frontend/src/features/auth/auth-form.tsx` sends invalid-credential feedback to the toast.
+- `frontend/src/components/auth/auth-form.tsx` sends invalid-credential feedback to the toast.
 - `lang/locales/de.json` and `lang/locales/en.json` contain localized toast text.
 
 ## Verification

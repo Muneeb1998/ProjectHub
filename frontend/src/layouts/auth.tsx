@@ -10,8 +10,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Brand } from './brand';
-import { Preferences } from './preferences';
+import { Brand } from '@/components/brand';
+import { Preferences } from '@/components/preferences';
 import { usePreferences } from '@/lib/preferences';
 export function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = usePreferences();

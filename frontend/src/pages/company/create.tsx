@@ -4,7 +4,7 @@ import { ArrowRight, Loader2, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Notice } from '@/features/auth/notice';
+import { Notice } from '@/components/auth/notice';
 import { apiRequest, ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 

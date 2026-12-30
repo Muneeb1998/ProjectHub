@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Mail, Plus, RefreshCw, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LoadingSkeleton } from '@/components/loading-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast-provider';
 import { useConfirmation } from '@/components/ui/confirmation-provider';
-import { Notice } from '@/features/auth/notice';
+import { Notice } from '../auth/notice';
 import { ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { EmailRoleForm } from './email-role-form';
@@ -14,8 +15,8 @@ import {
   resendCompanyInvitation,
   revokeCompanyInvitation,
   type CompanyInvitation,
-} from './company-invitations.api';
-import { companyRoleTranslationKey, type CompanyRole } from './company-membership';
+} from './api/invitations';
+import { companyRoleTranslationKey, type CompanyRole } from './membership';
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
@@ -184,28 +185,7 @@ export function CompanyInvitations({
           )}
         </div>
         {loading ? (
-          <ul
-            className="m-0 list-none p-0"
-            role="status"
-            aria-busy="true"
-            aria-label={t('loadingInvitations')}
-          >
-            {Array.from({ length: 3 }, (_, index) => (
-              <li
-                className="grid min-h-[78px] grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-[10px] gap-y-[10px] px-[17px] py-[14px] first:border-t-0 min-[801px]:grid-cols-[38px_minmax(0,1fr)_minmax(110px,0.4fr)_minmax(190px,auto)] min-[801px]:gap-[14px] min-[801px]:px-6 min-[801px]:py-[13px] [&+li]:border-t [&+li]:border-border"
-                key={index}
-                aria-hidden="true"
-              >
-                <Skeleton className="size-9 shrink-0 rounded-xl" />
-                <div className="grid min-w-0 gap-[5px]">
-                  <Skeleton className="h-4 w-44 max-w-[55vw]" />
-                  <Skeleton className="mt-2 h-3 w-28" />
-                </div>
-                <Skeleton className="ml-auto h-7 w-20 rounded-full" />
-                <Skeleton className="ml-4 h-3 w-16" />
-              </li>
-            ))}
-          </ul>
+          <LoadingSkeleton type="list" count={3} withStatus label={t('loadingInvitations')} />
         ) : loadError ? (
           <div
             className="grid min-h-[130px] place-content-center justify-items-center gap-[10px] px-4 text-xs text-muted-foreground"

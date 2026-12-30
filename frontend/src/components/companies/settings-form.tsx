@@ -3,10 +3,10 @@ import { Building2, Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Notice } from '@/features/auth/notice';
-import { getActiveCompanySettings, updateActiveCompanySettings } from './company-settings.api';
-import type { CompanySettings } from './company-settings.api';
+import { LoadingSkeleton } from '@/components/loading-skeleton';
+import { Notice } from '../auth/notice';
+import { getActiveCompanySettings, updateActiveCompanySettings } from './api/settings';
+import type { CompanySettings } from './api/settings';
 import { ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { useAccessControl } from '@/contexts/access-control.context';
@@ -78,13 +78,7 @@ export function CompanySettingsForm() {
       </div>
       <div className="company-settings-card">
         {loading ? (
-          <div className="space-y-5 p-6" role="status" aria-busy="true">
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-11 w-full" />
-            <Skeleton className="h-11 w-full" />
-            <Skeleton className="h-11 w-full" />
-            <Skeleton className="h-28 w-full" />
-          </div>
+          <LoadingSkeleton type="form" label={t('companySettings')} />
         ) : loadError ? (
           <div className="company-settings-notice">
             <Notice message={t(loadError)} error />

@@ -3,12 +3,19 @@ import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { usePreferences } from '@/lib/preferences';
 import {
   companyMemberRoleOptions,
   companyRoleTranslationKey,
   type CompanyRole,
-} from './company-membership';
+} from './membership';
 
 export function EmailRoleForm({
   id,
@@ -79,24 +86,24 @@ export function EmailRoleForm({
           <Label className="text-[13px] font-semibold" htmlFor={`${id}-role`}>
             {t('role')}
           </Label>
-          <select
-            id={`${id}-role`}
+          <Select
             name="role"
-            className="min-h-[42px] w-full rounded-[9px] border border-border bg-[var(--field-bg)] px-3 text-[13px] text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-70"
             required
             disabled={busy}
             value={role}
-            onChange={(event) => setRole(event.target.value as Exclude<CompanyRole, 'OWNER'> | '')}
+            onValueChange={(value) => setRole(value as Exclude<CompanyRole, 'OWNER'>)}
           >
-            <option value="" disabled>
-              {t('selectRole')}
-            </option>
-            {companyMemberRoleOptions.map((option) => (
-              <option key={option} value={option}>
-                {t(companyRoleTranslationKey[option])}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id={`${id}-role`} className="min-h-[42px] rounded-[9px] text-[13px]">
+              <SelectValue placeholder={t('selectRole')} />
+            </SelectTrigger>
+            <SelectContent>
+              {companyMemberRoleOptions.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {t(companyRoleTranslationKey[option])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <div className="mt-[-4px] flex flex-col items-start justify-between gap-4 min-[801px]:flex-row min-[801px]:items-center">

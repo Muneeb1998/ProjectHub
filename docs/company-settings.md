@@ -21,7 +21,9 @@ protected handler runs.
 - Company settings use the existing localized labels, shared form controls, and theme
   tokens.
 - Company settings API calls and the writable-field mapping are centralized in
-  `frontend/src/features/companies/company-settings.api.ts`.
+  `frontend/src/components/companies/api/settings.ts`.
+- `frontend/src/pages/company/settings.tsx` is the route screen for editing those
+  company details inside the shared dashboard layout.
 
 ## API
 

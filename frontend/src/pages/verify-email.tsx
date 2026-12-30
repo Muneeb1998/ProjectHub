@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Notice } from '@/features/auth/notice';
+import { Notice } from '@/components/auth/notice';
 import { api, ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 

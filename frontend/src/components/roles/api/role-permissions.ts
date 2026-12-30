@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/api';
-import { type CompanyPermissionKey, type CompanyRoleKey } from './role-permissions.preview';
+import { type CompanyPermissionKey, type CompanyRoleKey } from '../role-permissions.preview';
 
 type RolePermissionsResponse = {
   rolePermissions: Partial<Record<CompanyRoleKey, CompanyPermissionKey[]>>;

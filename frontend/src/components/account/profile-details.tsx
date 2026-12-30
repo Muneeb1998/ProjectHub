@@ -3,7 +3,7 @@ import { Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Notice } from '@/features/auth/notice';
+import { Notice } from '../auth/notice';
 import { ApiError, api, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 

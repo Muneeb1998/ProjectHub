@@ -10,13 +10,13 @@ import {
   Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { LoadingSkeleton } from '@/components/loading-skeleton';
 import { useToast } from '@/components/ui/toast-provider';
-import { Notice } from '@/features/auth/notice';
+import { Notice } from '../auth/notice';
 import { ApiError } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { useAccessControl } from '@/contexts/access-control.context';
-import { getCompanyRolePermissions, updateCompanyRolePermissions } from './role-permissions.api';
+import { getCompanyRolePermissions, updateCompanyRolePermissions } from './api/role-permissions';
 import {
   permissionGroups,
   roleChoices,
@@ -116,12 +116,7 @@ export function RolePermissionsSettings() {
       >
         <div className="col-span-full rounded-xl border border-border bg-background p-5">
           {loading ? (
-            <div className="space-y-4" role="status" aria-busy="true">
-              <Skeleton className="h-5 w-56" />
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-44 w-full" />
-            </div>
+            <LoadingSkeleton type="permissions" label={t('rolePermissionsTitle')} />
           ) : (
             <>
               <Notice message={t(loadError)} error />

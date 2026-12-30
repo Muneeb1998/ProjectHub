@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/api';
-import type { CompanyRole } from './company-membership';
+import type { CompanyRole } from '../membership';
 
 export type CreateCompanyInvitationInput = {
   email: string;
