@@ -9,8 +9,8 @@ import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } fr
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { MailService } from './mail.service.js';
-import type { RegisterDto } from '../../dto/auth/register.dto.js';
-import type { UpdateProfileDto } from '../../dto/auth/update-profile.dto.js';
+import type { RegisterDto } from '../dto/register.dto.js';
+import type { UpdateProfileDto } from '../dto/update-profile.dto.js';
 
 const scrypt = (password: string, salt: string): Promise<Buffer> =>
   new Promise((resolve, reject) => {

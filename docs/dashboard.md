@@ -62,9 +62,9 @@ path and maps `GET` requests to its handler.
 - `frontend/src/pages/company/` contains the company creation, settings, invitations,
   members, and permissions route screens.
 - `frontend/src/pages/profile.tsx` renders the account profile screen.
-- `src/modules/dashboard/dashboard.module.ts` registers the backend controller and service.
-- `src/controllers/dashboard/dashboard.controller.ts` handles the authenticated HTTP request.
-- `src/services/dashboard/dashboard.service.ts` selects and returns dashboard response data.
+- `src/dashboard/dashboard.module.ts` registers the backend controller and service.
+- `src/dashboard/controllers/dashboard.controller.ts` handles the authenticated HTTP request.
+- `src/dashboard/services/dashboard.service.ts` selects and returns dashboard response data.
 
 ## Verification
 

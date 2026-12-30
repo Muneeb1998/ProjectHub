@@ -15,12 +15,12 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import type { CompanyAuthorizedRequest } from '../../authorization/company-authorization-context.js';
 import { RequirePermission } from '../../decorators/require-permission.decorator.js';
-import { CreateCompanyInvitationDto } from '../../dto/companies/create-company-invitation.dto.js';
-import { CreateCompanyDto } from '../../dto/companies/create-company.dto.js';
-import { AcceptCompanyInvitationDto } from '../../dto/companies/accept-company-invitation.dto.js';
-import { SwitchCompanyDto } from '../../dto/companies/switch-company.dto.js';
-import { UpdateCompanyDto } from '../../dto/companies/update-company.dto.js';
-import { CompaniesService } from '../../services/companies/companies.service.js';
+import { CreateCompanyInvitationDto } from '../dto/create-company-invitation.dto.js';
+import { CreateCompanyDto } from '../dto/create-company.dto.js';
+import { AcceptCompanyInvitationDto } from '../dto/accept-company-invitation.dto.js';
+import { SwitchCompanyDto } from '../dto/switch-company.dto.js';
+import { UpdateCompanyDto } from '../dto/update-company.dto.js';
+import { CompaniesService } from '../services/companies.service.js';
 
 @Controller('companies')
 export class CompaniesController {

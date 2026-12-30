@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { PermissionGuard } from '../dist/guards/permission.guard.js';
-import { AccessContextService } from '../dist/services/permissions/access-context.service.js';
-import { PermissionController } from '../dist/controllers/permissions/permission.controller.js';
-import { CompaniesController } from '../dist/controllers/companies/companies.controller.js';
-import { CompaniesService } from '../dist/services/companies/companies.service.js';
-import { PermissionsModule } from '../dist/modules/permissions/permissions.module.js';
+import { AccessContextService } from '../dist/permissions/services/access-context.service.js';
+import { PermissionController } from '../dist/permissions/controllers/permission.controller.js';
+import { CompaniesController } from '../dist/companies/controllers/companies.controller.js';
+import { CompaniesService } from '../dist/companies/services/companies.service.js';
+import { PermissionsModule } from '../dist/permissions/permissions.module.js';
 import {
   REQUIRED_PERMISSION_METADATA,
   RequirePermission,
