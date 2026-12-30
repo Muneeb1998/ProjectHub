@@ -1,6 +1,6 @@
 import { Controller, Get, Req, UnauthorizedException } from '@nestjs/common';
 import type { Request } from 'express';
-import { DashboardService } from './dashboard.service.js';
+import { DashboardService } from '../../services/dashboard/dashboard.service.js';
 
 @Controller('dashboard')
 export class DashboardController {

@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_GUARD, Reflector } from '@nestjs/core';
-import { PermissionGuard } from '../dist/permissions/permission.guard.js';
-import { AccessContextService } from '../dist/permissions/access-context.service.js';
-import { AccessContextController } from '../dist/permissions/access-context.controller.js';
-import { CompaniesController } from '../dist/companies/companies.controller.js';
-import { CompaniesService } from '../dist/companies/companies.service.js';
-import { PermissionsModule } from '../dist/permissions/permissions.module.js';
+import { PermissionGuard } from '../dist/guards/permission.guard.js';
+import { AccessContextService } from '../dist/services/permissions/access-context.service.js';
+import { PermissionController } from '../dist/controllers/permissions/permission.controller.js';
+import { CompaniesController } from '../dist/controllers/companies/companies.controller.js';
+import { CompaniesService } from '../dist/services/companies/companies.service.js';
+import { PermissionsModule } from '../dist/modules/permissions/permissions.module.js';
 import {
   REQUIRED_PERMISSION_METADATA,
   RequirePermission,
-} from '../dist/permissions/require-permission.decorator.js';
+} from '../dist/decorators/require-permission.decorator.js';
 
 const requiredPermission = 'settings.company.update';
 const controller = class PermissionTestController {};
@@ -159,13 +159,13 @@ test('company settings update declares its permission and the guard is registere
 test('role permission read and update routes require the role permission and stay company-scoped', async () => {
   const reflector = new Reflector();
   assert.equal(
-    reflector.get(REQUIRED_PERMISSION_METADATA, AccessContextController.prototype.rolePermissions),
+    reflector.get(REQUIRED_PERMISSION_METADATA, PermissionController.prototype.rolePermissions),
     'settings.roles.view',
   );
   assert.equal(
     reflector.get(
       REQUIRED_PERMISSION_METADATA,
-      AccessContextController.prototype.updateRolePermissions,
+      PermissionController.prototype.updateRolePermissions,
     ),
     'settings.roles.view',
   );

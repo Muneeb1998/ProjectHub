@@ -1,9 +1,9 @@
 import { Body, Controller, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
-import { RegisterDto } from './dto/register.dto.js';
-import { AuthService } from './auth.service.js';
-import { SessionSignInService } from './session-sign-in.service.js';
+import { RegisterDto } from '../../dto/auth/register.dto.js';
+import { AuthService } from '../../services/auth/auth.service.js';
+import { SessionSignInService } from '../../services/auth/session-sign-in.service.js';
 
 @Controller('auth')
 export class RegistrationController {

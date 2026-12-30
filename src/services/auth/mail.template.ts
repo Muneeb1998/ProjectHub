@@ -1,4 +1,4 @@
-import { createTranslator, resolveLanguage } from '../i18n/translations.js';
+import { createTranslator, resolveLanguage } from '../../i18n/translations.js';
 
 export type MailKind = 'verify' | 'reset' | 'invite';
 

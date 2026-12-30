@@ -1,8 +1,8 @@
 import { Body, Controller, HttpCode, Post, Req, UnauthorizedException } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
-import { TokenDto } from './auth.dto.js';
-import { AuthService } from './auth.service.js';
+import { TokenDto } from '../../dto/auth/auth.dto.js';
+import { AuthService } from '../../services/auth/auth.service.js';
 
 @Controller('auth')
 export class EmailVerificationController {

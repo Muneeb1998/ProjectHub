@@ -1,9 +1,9 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
-import { LoginDto } from './dto/login.dto.js';
-import { AuthService } from './auth.service.js';
-import { SessionSignInService } from './session-sign-in.service.js';
+import { LoginDto } from '../../dto/auth/login.dto.js';
+import { AuthService } from '../../services/auth/auth.service.js';
+import { SessionSignInService } from '../../services/auth/session-sign-in.service.js';
 
 @Controller('auth')
 export class LoginController {

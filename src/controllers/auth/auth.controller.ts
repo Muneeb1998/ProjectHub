@@ -11,9 +11,9 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { randomBytes } from 'node:crypto';
-import { AuthService } from './auth.service.js';
-import { EmailDto, PreferencesDto, ResetDto } from './auth.dto.js';
-import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { AuthService } from '../../services/auth/auth.service.js';
+import { EmailDto, PreferencesDto, ResetDto } from '../../dto/auth/auth.dto.js';
+import { UpdateProfileDto } from '../../dto/auth/update-profile.dto.js';
 
 @Controller('auth')
 export class AuthController {

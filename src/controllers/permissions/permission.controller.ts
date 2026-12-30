@@ -9,13 +9,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { AccessContextService } from './access-context.service.js';
-import type { CompanyAuthorizedRequest } from './company-authorization-context.js';
-import { RequirePermission } from './require-permission.decorator.js';
-import { UpdateRolePermissionsDto } from './dto/update-role-permissions.dto.js';
+import { AccessContextService } from '../../services/permissions/access-context.service.js';
+import type { CompanyAuthorizedRequest } from '../../authorization/company-authorization-context.js';
+import { RequirePermission } from '../../decorators/require-permission.decorator.js';
+import { UpdateRolePermissionsDto } from '../../dto/permissions/update-role-permissions.dto.js';
 
 @Controller('access')
-export class AccessContextController {
+export class PermissionController {
   constructor(private readonly accessContext: AccessContextService) {}
 
   @Get('active')

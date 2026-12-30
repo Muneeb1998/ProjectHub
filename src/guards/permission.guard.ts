@@ -9,8 +9,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { CompanyAuthorizedRequest } from './company-authorization-context.js';
-import { REQUIRED_PERMISSION_METADATA } from './require-permission.decorator.js';
+import type { CompanyAuthorizedRequest } from '../authorization/company-authorization-context.js';
+import { REQUIRED_PERMISSION_METADATA } from '../decorators/require-permission.decorator.js';
 
 @Injectable()
 export class PermissionGuard implements CanActivate {

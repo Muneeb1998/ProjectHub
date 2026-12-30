@@ -9,10 +9,10 @@ import {
 import { Prisma } from '@prisma/client';
 import { createHash, randomBytes } from 'node:crypto';
 import { MailService } from '../auth/mail.service.js';
-import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateCompanyInvitationDto } from './dto/create-company-invitation.dto.js';
-import type { CreateCompanyDto } from './dto/create-company.dto.js';
-import type { UpdateCompanyDto } from './dto/update-company.dto.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import type { CreateCompanyInvitationDto } from '../../dto/companies/create-company-invitation.dto.js';
+import type { CreateCompanyDto } from '../../dto/companies/create-company.dto.js';
+import type { UpdateCompanyDto } from '../../dto/companies/update-company.dto.js';
 
 const defaultRoles = [
   { key: 'OWNER', name: 'Owner' },

@@ -16,7 +16,7 @@ test('Prisma diagnostics explain stale fields without including query values', (
 test('unexpected exception diagnostics retain frames but redact exception messages', () => {
   const error = new Error('password=private-value');
   error.stack =
-    'Error: password=private-value\n    at handler (/app/src/auth/auth.service.ts:42:1)';
+    'Error: password=private-value\n    at handler (/app/src/services/auth/auth.service.ts:42:1)';
   const output = errorDiagnostic(error);
   assert.equal(output.type, 'Error');
   assert.equal(output.frames.length, 1);

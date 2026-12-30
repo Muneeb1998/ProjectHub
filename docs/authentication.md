@@ -4,7 +4,8 @@
 
 - The signed-in verification-pending screen is `/verify-email`.
 - Opening `/verify-email` with an already verified account redirects to `/dashboard`.
-- The dashboard sends users without an active company to `/company/setup`.
+- The shared access-control provider sends users without an active company to
+  `/company/setup` before private app screens render.
 - Verification emails link to `/verify-email/:token`, which verifies the address
   automatically and then directs the user to the appropriate company setup or dashboard.
 - When the verified email matches an active company invitation and the user has no
