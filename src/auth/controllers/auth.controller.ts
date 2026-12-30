@@ -1,28 +1,15 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Patch,
-  Post,
-  Req,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { randomBytes } from 'node:crypto';
 import { AuthService } from '../services/auth.service.js';
+import { CurrentUserId } from '../../decorators/current-user-id.decorator.js';
 import { EmailDto, PreferencesDto, ResetDto } from '../dto/auth.dto.js';
 import { UpdateProfileDto } from '../dto/update-profile.dto.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
-
-  private userId(req: Request): string {
-    if (!req.session.userId) throw new UnauthorizedException('auth.sessionExpired');
-    return req.session.userId;
-  }
 
   @Get('csrf')
   csrf(@Req() req: Request) {
@@ -31,8 +18,8 @@ export class AuthController {
   }
 
   @Get('me')
-  async me(@Req() req: Request) {
-    return { user: await this.auth.getUser(this.userId(req)) };
+  async me(@CurrentUserId() userId: string) {
+    return { user: await this.auth.getUser(userId) };
   }
 
   @Post('logout')
@@ -62,15 +49,13 @@ export class AuthController {
   }
 
   @Patch('preferences')
-  preferences(@Body() dto: PreferencesDto, @Req() req: Request) {
-    return this.auth
-      .preferences(this.userId(req), dto.language, dto.theme)
-      .then((user) => ({ user }));
+  preferences(@Body() dto: PreferencesDto, @CurrentUserId() userId: string) {
+    return this.auth.preferences(userId, dto.language, dto.theme).then((user) => ({ user }));
   }
 
   @Patch('profile')
-  async updateProfile(@Body() dto: UpdateProfileDto, @Req() req: Request) {
-    const user = await this.auth.updateProfile(this.userId(req), dto);
+  async updateProfile(@Body() dto: UpdateProfileDto, @CurrentUserId() userId: string) {
+    const user = await this.auth.updateProfile(userId, dto);
     return { user };
   }
 }

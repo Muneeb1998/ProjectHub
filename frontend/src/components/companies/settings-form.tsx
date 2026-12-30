@@ -3,11 +3,12 @@ import { Building2, Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { LoadingSkeleton } from '@/components/loading-skeleton';
 import { Notice } from '../auth/notice';
 import { getActiveCompanySettings, updateActiveCompanySettings } from './api/settings';
 import type { CompanySettings } from './api/settings';
-import { ApiError } from '@/lib/api';
+import { getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { useAccessControl } from '@/contexts/access-control.context';
 
@@ -39,7 +40,7 @@ export function CompanySettingsForm() {
         if (active) setSettings(activeSettings);
       })
       .catch((cause: unknown) => {
-        if (active) setLoadError(cause instanceof ApiError ? cause.code : 'networkError');
+        if (active) setLoadError(getApiErrorCode(cause));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -59,28 +60,38 @@ export function CompanySettingsForm() {
       setSettings(updatedCompany);
       setSaved(true);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.code : 'networkError');
+      setError(getApiErrorCode(cause));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="company-settings-content" aria-label={t('companySettings')}>
-      <div className="company-settings-summary">
-        <span className="company-settings-icon" aria-hidden="true">
+    <section
+      className="mx-auto grid min-h-[calc(100dvh-74px)] w-full max-w-[1440px] grid-cols-[minmax(220px,0.72fr)_minmax(0,2fr)] content-center items-start gap-7 px-[38px] py-8 pb-11 max-[800px]:grid-cols-1 max-[800px]:gap-3.5 max-[800px]:px-4 max-[800px]:py-5 max-[800px]:pb-[30px]"
+      aria-label={t('companySettings')}
+    >
+      <div className="flex items-start gap-[13px] px-0.5 py-5 max-[800px]:px-px max-[800px]:pt-1 max-[800px]:pb-2">
+        <span
+          className="grid size-10 flex-none place-items-center rounded-[10px] border border-primary/15 bg-primary/10 text-primary"
+          aria-hidden="true"
+        >
           <Building2 size={18} />
         </span>
         <div>
-          <h2>{t('companyProfile')}</h2>
-          <p>{t(canEdit ? 'companySettingsIntro' : 'companySettingsViewIntro')}</p>
+          <h2 className="mb-1.5 mt-px text-[15px] font-semibold tracking-tight">
+            {t('companyProfile')}
+          </h2>
+          <p className="m-0 max-w-[42ch] text-xs leading-relaxed text-muted-foreground">
+            {t(canEdit ? 'companySettingsIntro' : 'companySettingsViewIntro')}
+          </p>
         </div>
       </div>
-      <div className="company-settings-card">
+      <div className="overflow-hidden rounded-2xl border border-border bg-[var(--preview-bg)] shadow-sm">
         {loading ? (
           <LoadingSkeleton type="form" label={t('companySettings')} />
         ) : loadError ? (
-          <div className="company-settings-notice">
+          <div className="px-6 pt-4 max-[800px]:px-[17px]">
             <Notice message={t(loadError)} error />
             <Button
               type="button"
@@ -94,49 +105,61 @@ export function CompanySettingsForm() {
         ) : (
           <>
             {error && (
-              <div className="company-settings-notice">
+              <div className="px-6 pt-4 max-[800px]:px-[17px]">
                 <Notice message={t(error)} error />
               </div>
             )}
             {saved && (
-              <div className="company-settings-notice">
+              <div className="px-6 pt-4 max-[800px]:px-[17px]">
                 <Notice message={t('companySettingsSaved')} />
               </div>
             )}
             {!canEdit && (
-              <div className="company-settings-notice">
+              <div className="px-6 pt-4 max-[800px]:px-[17px]">
                 <Notice message={t('companySettingsReadOnly')} />
               </div>
             )}
-            <form className="company-settings-form" onSubmit={submit} aria-busy={busy}>
-              <div className="field-group company-settings-field">
-                <Label htmlFor="settings-company-name">{t('companyName')}</Label>
+            <form
+              className="grid grid-cols-2 gap-x-[18px] gap-y-[22px] p-6 max-[800px]:grid-cols-1 max-[800px]:gap-y-[18px] max-[800px]:px-[17px] max-[800px]:py-5"
+              onSubmit={submit}
+              aria-busy={busy}
+            >
+              <div className="flex flex-col gap-2">
+                <Label className="text-[13px] text-foreground" htmlFor="settings-company-name">
+                  {t('companyName')}
+                </Label>
                 <Input
                   id="settings-company-name"
                   name="name"
                   value={settings.name}
                   maxLength={150}
+                  className="h-[46px] rounded-[9px] text-sm"
                   required
                   disabled={!canEdit}
                   onChange={(event) => setSettings({ ...settings, name: event.target.value })}
                 />
               </div>
-              <div className="field-group company-settings-field">
-                <Label htmlFor="settings-business-email">{t('businessEmail')}</Label>
+              <div className="flex flex-col gap-2">
+                <Label className="text-[13px] text-foreground" htmlFor="settings-business-email">
+                  {t('businessEmail')}
+                </Label>
                 <Input
                   id="settings-business-email"
                   name="businessEmail"
                   type="email"
                   value={settings.businessEmail ?? ''}
                   maxLength={191}
+                  className="h-[46px] rounded-[9px] text-sm"
                   disabled={!canEdit}
                   onChange={(event) =>
                     setSettings({ ...settings, businessEmail: event.target.value || null })
                   }
                 />
               </div>
-              <div className="field-group company-settings-field company-settings-website">
-                <Label htmlFor="settings-company-website">{t('companyWebsite')}</Label>
+              <div className="col-span-2 flex flex-col gap-2 max-[800px]:col-span-1">
+                <Label className="text-[13px] text-foreground" htmlFor="settings-company-website">
+                  {t('companyWebsite')}
+                </Label>
                 <Input
                   id="settings-company-website"
                   name="website"
@@ -144,20 +167,26 @@ export function CompanySettingsForm() {
                   value={settings.website ?? ''}
                   maxLength={2048}
                   placeholder="https://"
+                  className="h-[46px] rounded-[9px] text-sm"
                   disabled={!canEdit}
                   onChange={(event) =>
                     setSettings({ ...settings, website: event.target.value || null })
                   }
                 />
               </div>
-              <div className="field-group company-settings-field company-settings-description">
-                <Label htmlFor="settings-company-description">{t('companyDescription')}</Label>
-                <textarea
+              <div className="col-span-2 flex flex-col gap-2 max-[800px]:col-span-1">
+                <Label
+                  className="text-[13px] text-foreground"
+                  htmlFor="settings-company-description"
+                >
+                  {t('companyDescription')}
+                </Label>
+                <Textarea
                   id="settings-company-description"
                   name="description"
                   value={settings.description ?? ''}
                   maxLength={5000}
-                  className="company-description-input"
+                  className="min-h-[120px] resize-y rounded-[9px] px-3.5 py-3 leading-relaxed disabled:bg-muted disabled:text-muted-foreground"
                   disabled={!canEdit}
                   onChange={(event) =>
                     setSettings({ ...settings, description: event.target.value || null })
@@ -165,7 +194,11 @@ export function CompanySettingsForm() {
                 />
               </div>
               {canEdit && (
-                <Button type="submit" className="submit-button" disabled={busy}>
+                <Button
+                  type="submit"
+                  className="col-span-2 mt-0 h-11 min-w-[168px] justify-self-end rounded-[9px] px-4 max-[800px]:col-span-1 max-[800px]:w-full"
+                  disabled={busy}
+                >
                   {busy ? <Loader2 className="animate-spin" size={17} /> : <Save size={17} />}
                   {t(busy ? 'pending' : 'saveChanges')}
                 </Button>

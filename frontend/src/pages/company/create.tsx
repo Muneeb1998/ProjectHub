@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '@/components/auth/notice';
-import { apiRequest, ApiError } from '@/lib/api';
+import { apiRequest, getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 export function CompanySetupPage() {
@@ -28,7 +28,7 @@ export function CompanySetupPage() {
       });
       navigate('/dashboard', { replace: true });
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.code : 'networkError');
+      setError(getApiErrorCode(cause));
     } finally {
       setBusy(false);
     }

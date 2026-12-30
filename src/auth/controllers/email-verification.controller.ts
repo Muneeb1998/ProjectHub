@@ -1,8 +1,8 @@
-import { Body, Controller, HttpCode, Post, Req, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { Request } from 'express';
 import { TokenDto } from '../dto/auth.dto.js';
 import { AuthService } from '../services/auth.service.js';
+import { CurrentUserId } from '../../decorators/current-user-id.decorator.js';
 
 @Controller('auth')
 export class EmailVerificationController {
@@ -18,9 +18,8 @@ export class EmailVerificationController {
   @Post('resend-verification')
   @HttpCode(200)
   @Throttle({ default: { limit: 3, ttl: 60000 } })
-  async resend(@Req() req: Request) {
-    if (!req.session.userId) throw new UnauthorizedException('auth.sessionExpired');
-    await this.auth.resend(req.session.userId);
+  async resend(@CurrentUserId() userId: string) {
+    await this.auth.resend(userId);
     return { ok: true };
   }
 }

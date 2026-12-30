@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/auth/notice';
-import { api, ApiError } from '@/lib/api';
+import { api, getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<string> }) {
@@ -29,7 +29,7 @@ export function VerifyEmailPage({ onRefresh }: { onRefresh: () => Promise<string
       })
       .catch((e) => {
         if (active) {
-          setError(e instanceof ApiError ? e.code : 'networkError');
+          setError(getApiErrorCode(e));
           setState('error');
         }
       });

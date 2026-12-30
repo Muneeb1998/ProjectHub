@@ -18,6 +18,11 @@ export class ApiError extends Error {
     super(code);
   }
 }
+
+export function getApiErrorCode(error: unknown): string {
+  return error instanceof ApiError ? error.code : 'networkError';
+}
+
 let csrfToken = '';
 const publicAuthEndpoints = new Set([
   '/api/auth/login',

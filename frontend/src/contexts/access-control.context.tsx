@@ -12,7 +12,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/auth/notice';
 import { getActiveAccessContext } from '@/lib/access-control.api';
-import { ApiError } from '@/lib/api';
+import { ApiError, getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 type AccessControl = {
@@ -50,7 +50,7 @@ export function AccessControlProvider({ children }: { children: ReactNode }) {
       .catch((cause: unknown) => {
         if (!active) return;
         setFailure({
-          code: cause instanceof ApiError ? cause.code : 'networkError',
+          code: getApiErrorCode(cause),
           status: cause instanceof ApiError ? cause.status : 0,
         });
       });

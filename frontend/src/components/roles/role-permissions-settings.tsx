@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { LoadingSkeleton } from '@/components/loading-skeleton';
 import { useToast } from '@/components/ui/toast-provider';
 import { Notice } from '../auth/notice';
-import { ApiError } from '@/lib/api';
+import { getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { useAccessControl } from '@/contexts/access-control.context';
 import { getCompanyRolePermissions, updateCompanyRolePermissions } from './api/role-permissions';
@@ -76,7 +76,7 @@ export function RolePermissionsSettings() {
         setSavedGrants(nextGrants);
       })
       .catch((cause: unknown) => {
-        if (active) setLoadError(cause instanceof ApiError ? cause.code : 'networkError');
+        if (active) setLoadError(getApiErrorCode(cause));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -160,7 +160,7 @@ export function RolePermissionsSettings() {
       setSavedGrants(copyRolePermissions(nextGrants));
       toast.success(t('rolePermissionsSaved'));
     } catch (cause) {
-      setSaveError(cause instanceof ApiError ? cause.code : 'networkError');
+      setSaveError(getApiErrorCode(cause));
     } finally {
       setSaving(false);
     }

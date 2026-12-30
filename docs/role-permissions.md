@@ -38,10 +38,12 @@
 - `PATCH /api/companies/active/settings` requires `settings.company.update`.
 
 `PermissionGuard` is registered once as the global `APP_GUARD` in `PermissionsModule`.
-It reads the active company from `users.activeCompanyId`, verifies membership, and
-checks whether the authenticated user is the active company's actual owner. If not,
-it checks the current role's stored permission grant. The role-management service
-also restricts grant changes to the actual company owner.
+It gets the authenticated user ID through `getSessionUserId()`, the shared session
+extractor also used by `@CurrentUserId()` in controllers. It reads the active company
+from `users.activeCompanyId`, verifies membership, and checks whether the authenticated
+user is the active company's actual owner. If not, it checks the current role's stored
+permission grant. The role-management service also restricts grant changes to the
+actual company owner.
 
 ## Verification
 

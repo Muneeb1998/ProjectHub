@@ -37,26 +37,14 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { useAccessControl } from '@/contexts/access-control.context';
-import { api, ApiError, type User } from '@/lib/api';
+import { api, getApiErrorCode, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
-export function AppSidebar({
-  user,
-  onUser,
-}: {
-  user: User;
-  onUser: (user: User) => void;
-}) {
+export function AppSidebar({ user, onUser }: { user: User; onUser: (user: User) => void }) {
   return <AppSidebarContent user={user} onUser={onUser} />;
 }
 
-function AppSidebarContent({
-  user,
-  onUser,
-}: {
-  user: User;
-  onUser: (user: User) => void;
-}) {
+function AppSidebarContent({ user, onUser }: { user: User; onUser: (user: User) => void }) {
   const { collapsed, isMobile, setCollapsed } = useSidebar();
   const location = useLocation();
   const { isCompanyOwner, can, canAny } = useAccessControl();
@@ -122,7 +110,7 @@ function AppSidebarContent({
       onUser(result.user);
     } catch (cause) {
       setTheme(previousTheme);
-      setMenuError(cause instanceof ApiError ? cause.code : 'networkError');
+      setMenuError(getApiErrorCode(cause));
     } finally {
       setPreferenceBusy(false);
     }
@@ -257,13 +245,19 @@ function AppSidebarContent({
               setAccountMenuOpen((open) => !open);
             }}
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary" aria-hidden="true">
+            <span
+              className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary"
+              aria-hidden="true"
+            >
               {initials || 'U'}
             </span>
             <span className="min-w-0 flex-1 truncate text-xs font-medium group-data-[collapsible=icon]:hidden">
               {user.name}
             </span>
-            <ChevronUp className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" size={15} />
+            <ChevronUp
+              className="shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
+              size={15}
+            />
           </button>
           {accountMenuOpen && (
             <div className="account-menu" role="menu" aria-label={t('accountMenu')}>
@@ -302,7 +296,11 @@ function AppSidebarContent({
                 />
               </button>
               {appearanceOpen && (
-                <div className="account-appearance-options" role="group" aria-label={t('appearance')}>
+                <div
+                  className="account-appearance-options"
+                  role="group"
+                  aria-label={t('appearance')}
+                >
                   {(
                     [
                       ['system', Monitor],

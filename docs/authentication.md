@@ -29,7 +29,8 @@
 ## Main files
 
 - `frontend/src/lib/api.ts` separates public authentication `401` responses from
-  unauthorized protected API responses.
+  unauthorized protected API responses and exports `getApiErrorCode()` to map API
+  failures to their message key or the shared `networkError` fallback.
 - `frontend/src/App.tsx` listens for the expired-session signal and clears the user.
 - `frontend/src/routes/app-routes.tsx` redirects private routes when no user is signed in.
 - `frontend/src/components/ui/toast-provider.tsx` provides the shared accessible toast.
@@ -44,3 +45,13 @@
 - Opening `/company/settings` without an authenticated session redirected to `/login`.
 - The central expired-session event is implemented and compiled. An API `401` arriving
   while an already-authenticated page is open has not yet been manually simulated.
+
+## Backend session user access
+
+Protected controller handlers obtain the authenticated user ID through the shared
+`@CurrentUserId()` parameter decorator in `src/decorators/current-user-id.decorator.ts`.
+The decorator and `PermissionGuard` both call `getSessionUserId()` from that file, so
+the session lookup and missing-session response are defined once. The helper returns
+the existing `auth.sessionExpired` 401 when no user is signed in. Public handlers such
+as login, registration, CSRF, and token-based email verification do not use the
+decorator. Company membership and permission checks remain in the permission guard.

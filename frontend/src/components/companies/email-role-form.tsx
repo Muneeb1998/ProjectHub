@@ -11,6 +11,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { usePreferences } from '@/lib/preferences';
+import { getApiErrorCode } from '@/lib/api';
+import { useToast } from '@/components/ui/toast-provider';
+import { createCompanyInvitation } from './api/invitations';
 import {
   companyMemberRoleOptions,
   companyRoleTranslationKey,
@@ -23,16 +26,17 @@ export function EmailRoleForm({
   description,
   notice,
   submitLabel,
-  onSubmit,
+  onSuccess,
 }: {
   id: string;
   title: string;
   description: string;
   notice: string;
   submitLabel: string;
-  onSubmit: (email: string, role: Exclude<CompanyRole, 'OWNER'>) => void | Promise<void>;
+  onSuccess?: () => void;
 }) {
   const { t } = usePreferences();
+  const toast = useToast();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Exclude<CompanyRole, 'OWNER'> | ''>('');
   const [busy, setBusy] = useState(false);
@@ -42,7 +46,11 @@ export function EmailRoleForm({
     if (!role || busy) return;
     setBusy(true);
     try {
-      await onSubmit(email.trim().toLocaleLowerCase(), role);
+      await createCompanyInvitation({ email: email.trim().toLocaleLowerCase(), role });
+      toast.success(t('invitationSent'));
+      onSuccess?.();
+    } catch (cause) {
+      toast.error(t(getApiErrorCode(cause)));
     } finally {
       setBusy(false);
     }

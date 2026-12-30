@@ -3,18 +3,15 @@ import { Plus, UserRound, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LoadingSkeleton } from '@/components/loading-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useToast } from '@/components/ui/toast-provider';
 import { Notice } from '../auth/notice';
-import { ApiError } from '@/lib/api';
+import { getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { EmailRoleForm } from './email-role-form';
-import { createCompanyInvitation } from './api/invitations';
 import { getCompanyMembers, type CompanyMember } from './api/members';
 import { companyRoleTranslationKey, type CompanyRole } from './membership';
 
 export function CompanyMembers({ canInvite }: { canInvite: boolean }) {
   const { t } = usePreferences();
-  const toast = useToast();
   const [members, setMembers] = useState<CompanyMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -31,7 +28,7 @@ export function CompanyMembers({ canInvite }: { canInvite: boolean }) {
       })
       .catch((cause: unknown) => {
         if (!active) return;
-        setLoadError(cause instanceof ApiError ? cause.code : 'networkError');
+        setLoadError(getApiErrorCode(cause));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -40,16 +37,6 @@ export function CompanyMembers({ canInvite }: { canInvite: boolean }) {
       active = false;
     };
   }, [retry]);
-
-  async function submit(email: string, role: Exclude<CompanyRole, 'OWNER'>) {
-    try {
-      await createCompanyInvitation({ email, role });
-      toast.success(t('invitationSent'));
-      setFormOpen(false);
-    } catch (cause) {
-      toast.error(t(cause instanceof ApiError ? cause.code : 'networkError'));
-    }
-  }
 
   return (
     <section
@@ -96,7 +83,7 @@ export function CompanyMembers({ canInvite }: { canInvite: boolean }) {
           description="inviteMemberIntro"
           notice="invitationFormNotice"
           submitLabel="sendInvitation"
-          onSubmit={submit}
+          onSuccess={() => setFormOpen(false)}
         />
       )}
 

@@ -9,6 +9,9 @@
 - Updated shared form inputs and textarea styling, made read-only/disabled fields
   visibly distinct, aligned profile and company save actions, and stacked name fields
   on narrow registration screens.
+- Company Settings layout and field styling use Tailwind utilities instead of
+  feature-specific selectors in `frontend/src/index.css`. The description field uses
+  the shared shadcn-style `Textarea` primitive.
 - The mobile dashboard starts with a compact navigation rail; expanding it opens an
   overlay drawer without overwriting the saved desktop sidebar preference.
 - Styled authentication forms as contained panels and kept the existing login,

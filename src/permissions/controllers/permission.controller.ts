@@ -1,37 +1,22 @@
-import {
-  Body,
-  Controller,
-  ForbiddenException,
-  Get,
-  Param,
-  Patch,
-  Req,
-  UnauthorizedException,
-} from '@nestjs/common';
-import type { Request } from 'express';
+import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
 import { AccessContextService } from '../services/access-context.service.js';
-import type { CompanyAuthorizedRequest } from '../../authorization/company-authorization-context.js';
 import { RequirePermission } from '../../decorators/require-permission.decorator.js';
+import { CurrentCompanyId } from '../../decorators/current-company-id.decorator.js';
 import { UpdateRolePermissionsDto } from '../dto/update-role-permissions.dto.js';
+import { CurrentUserId } from '../../decorators/current-user-id.decorator.js';
 
 @Controller('access')
 export class PermissionController {
   constructor(private readonly accessContext: AccessContextService) {}
 
   @Get('active')
-  async active(@Req() request: Request) {
-    const userId = request.session.userId;
-    if (!userId) throw new UnauthorizedException('auth.sessionExpired');
+  async active(@CurrentUserId() userId: string) {
     return this.accessContext.activeForUser(userId);
   }
 
   @Get('role-permissions')
   @RequirePermission('settings.roles.view')
-  async rolePermissions(@Req() request: Request & CompanyAuthorizedRequest) {
-    const userId = request.session.userId;
-    const companyId = request.companyAuthorization?.companyId;
-    if (!userId) throw new UnauthorizedException('auth.sessionExpired');
-    if (!companyId) throw new ForbiddenException('permission.denied');
+  async rolePermissions(@CurrentUserId() userId: string, @CurrentCompanyId() companyId: string) {
     return this.accessContext.rolePermissionsForOwner(userId, companyId);
   }
 
@@ -40,12 +25,9 @@ export class PermissionController {
   async updateRolePermissions(
     @Param('roleKey') roleKey: string,
     @Body() dto: UpdateRolePermissionsDto,
-    @Req() request: Request & CompanyAuthorizedRequest,
+    @CurrentUserId() userId: string,
+    @CurrentCompanyId() companyId: string,
   ) {
-    const userId = request.session.userId;
-    const companyId = request.companyAuthorization?.companyId;
-    if (!userId) throw new UnauthorizedException('auth.sessionExpired');
-    if (!companyId) throw new ForbiddenException('permission.denied');
     return this.accessContext.updateRolePermissions(userId, companyId, roleKey, dto.permissionKeys);
   }
 }

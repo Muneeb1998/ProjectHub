@@ -3,10 +3,10 @@ import { Loader2, Mail, Plus, RefreshCw, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LoadingSkeleton } from '@/components/loading-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useToast } from '@/components/ui/toast-provider';
 import { useConfirmation } from '@/components/ui/confirmation-provider';
+import { useToast } from '@/components/ui/toast-provider';
 import { Notice } from '../auth/notice';
-import { ApiError } from '@/lib/api';
+import { getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { EmailRoleForm } from './email-role-form';
 import {
@@ -30,8 +30,8 @@ export function CompanyInvitations({
   canRevoke: boolean;
 }) {
   const { t } = usePreferences();
-  const toast = useToast();
   const { confirm } = useConfirmation();
+  const toast = useToast();
   const [invitations, setInvitations] = useState<CompanyInvitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -49,7 +49,7 @@ export function CompanyInvitations({
       })
       .catch((cause: unknown) => {
         if (!active) return;
-        setLoadError(cause instanceof ApiError ? cause.code : 'networkError');
+        setLoadError(getApiErrorCode(cause));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -58,17 +58,6 @@ export function CompanyInvitations({
       active = false;
     };
   }, [retry]);
-
-  async function submit(email: string, role: Exclude<CompanyRole, 'OWNER'>) {
-    try {
-      await createCompanyInvitation({ email, role });
-      toast.success(t('invitationSent'));
-      setFormOpen(false);
-      setRetry((value) => value + 1);
-    } catch (cause) {
-      toast.error(t(cause instanceof ApiError ? cause.code : 'networkError'));
-    }
-  }
 
   async function resend(invitation: CompanyInvitation) {
     setBusyInvitationId(invitation.id);
@@ -81,7 +70,7 @@ export function CompanyInvitations({
       );
       toast.success(t('invitationResent'));
     } catch (cause) {
-      toast.error(t(cause instanceof ApiError ? cause.code : 'networkError'));
+      toast.error(t(getApiErrorCode(cause)));
     } finally {
       setBusyInvitationId(null);
     }
@@ -102,7 +91,7 @@ export function CompanyInvitations({
       setInvitations((current) => current.filter((item) => item.id !== invitation.id));
       toast.success(t('invitationRevoked'));
     } catch (cause) {
-      toast.error(t(cause instanceof ApiError ? cause.code : 'networkError'));
+      toast.error(t(getApiErrorCode(cause)));
     } finally {
       setBusyInvitationId(null);
     }
@@ -153,7 +142,10 @@ export function CompanyInvitations({
           description="inviteMemberIntro"
           notice="invitationFormNotice"
           submitLabel="sendInvitation"
-          onSubmit={submit}
+          onSuccess={() => {
+            setFormOpen(false);
+            setRetry((value) => value + 1);
+          }}
         />
       )}
 

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '../auth/notice';
-import { ApiError, api, type User } from '@/lib/api';
+import { api, getApiErrorCode, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 function nameParts(user: User) {
@@ -45,7 +45,7 @@ export function ProfileDetails({ user, onUser }: { user: User; onUser: (user: Us
       setLastName(result.user.lastName ?? lastName.trim());
       setSaved(true);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.code : 'networkError');
+      setError(getApiErrorCode(cause));
     } finally {
       setBusy(false);
     }

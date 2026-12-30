@@ -10,6 +10,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CompanyAuthorizedRequest } from '../authorization/company-authorization-context.js';
+import { getSessionUserId } from '../decorators/current-user-id.decorator.js';
 import { REQUIRED_PERMISSION_METADATA } from '../decorators/require-permission.decorator.js';
 
 @Injectable()
@@ -27,8 +28,7 @@ export class PermissionGuard implements CanActivate {
     if (!requiredPermission) return true;
 
     const request = context.switchToHttp().getRequest<Request & CompanyAuthorizedRequest>();
-    const userId = request.session.userId;
-    if (!userId) throw new UnauthorizedException('auth.sessionExpired');
+    const userId = getSessionUserId(request);
 
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

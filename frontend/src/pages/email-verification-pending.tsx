@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Loader2, LogOut, Mail, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/auth/notice';
-import { api, ApiError, refreshCsrf, type User } from '@/lib/api';
+import { api, getApiErrorCode, refreshCsrf, type User } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 export function EmailVerificationPendingPage({
@@ -35,7 +35,7 @@ export function EmailVerificationPendingPage({
         } else setNotice('sent');
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.code : 'networkError');
+      setError(getApiErrorCode(e));
     } finally {
       setBusy(false);
     }

@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/auth/notice';
 import { acceptCompanyInvitation } from '@/components/companies/api/invitations';
-import { ApiError } from '@/lib/api';
+import { ApiError, getApiErrorCode } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
 type PageState = 'pending' | 'unauthorized' | 'invalid' | 'error';
@@ -41,7 +41,7 @@ export function AcceptInvitationPage() {
           setState('invalid');
           return;
         }
-        setError(cause instanceof ApiError ? cause.code : 'networkError');
+        setError(getApiErrorCode(cause));
         setState('error');
       });
     return () => {
